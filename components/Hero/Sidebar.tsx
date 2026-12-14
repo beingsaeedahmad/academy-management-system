@@ -134,22 +134,22 @@ export default function Sidebar() {
     <aside
       className={`
         sticky top-0 flex h-screen shrink-0 flex-col
-        border-r border-white/[0.07]
-        bg-gradient-to-b from-[#050d21]/95 via-[#020817]/95 to-[#010510]/95
-        shadow-[4px_0_32px_rgba(2,6,23,0.55)]
+        border-r border-[#244b71]
+        bg-[#173b63]
+        shadow-[4px_0_24px_rgba(18,43,70,0.18)]
         backdrop-blur-xl transition-all duration-300
         ${collapsed ? "w-[76px]" : "w-[76px] md:w-[264px]"}
       `}
     >
       {/* Top Brand Header */}
-      <div className="border-b border-white/[0.06] px-4 py-4">
+      <div className="border-b border-white/[0.1] px-4 py-4">
         <div
           className={`flex items-center ${
             collapsed ? "justify-center" : "justify-center md:justify-between"
           } gap-2.5`}
         >
           <Link href="/" className="flex min-w-0 items-center gap-3 group">
-            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600/25 to-cyan-500/20 text-sm font-bold tracking-wider text-cyan-300 ring-1 ring-inset ring-cyan-400/25 shadow-[0_0_20px_rgba(6,182,212,0.16)] transition-transform duration-200 group-hover:scale-105">
+            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f2c15d] text-sm font-bold tracking-wider text-[#173b63] ring-1 ring-inset ring-white/20 shadow-sm transition-transform duration-200 group-hover:scale-105">
               SA
             </div>
 
@@ -158,8 +158,8 @@ export default function Sidebar() {
                 <h2 className="truncate text-xs font-bold tracking-[0.08em] text-white">
                   {academyTitle}
                 </h2>
-                <p className="mt-0.5 truncate text-[11px] text-slate-400">
-                  Command Center
+                <p className="mt-0.5 truncate text-[11px] text-[#c2d0df]">
+                  Academy Management
                 </p>
               </div>
             )}
@@ -168,7 +168,7 @@ export default function Sidebar() {
           <button
             type="button"
             onClick={() => setCollapsed((prev) => !prev)}
-            className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-slate-900/70 text-slate-400 transition hover:border-white/[0.16] hover:bg-slate-800 hover:text-white md:flex"
+            className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-[#c2d0df] transition hover:border-white/25 hover:bg-white/10 hover:text-white md:flex"
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
@@ -184,7 +184,7 @@ export default function Sidebar() {
         {!collapsed && (
           <Link
             href="/admissions"
-            className="mt-3.5 hidden items-center justify-center gap-2 rounded-xl border border-blue-400/25 bg-gradient-to-r from-blue-600/90 to-cyan-500/90 px-3 py-2 text-xs font-semibold text-white shadow-[0_6px_20px_rgba(37,99,235,0.25)] transition hover:from-blue-500 hover:to-cyan-400 md:flex"
+            className="mt-3.5 hidden items-center justify-center gap-2 rounded-xl border border-[#f6d27c] bg-[#f2c15d] px-3 py-2 text-xs font-semibold text-[#173b63] shadow-sm transition hover:bg-[#ffd778] md:flex"
           >
             <Plus size={14} strokeWidth={2.5} />
             <span>New Admission</span>
@@ -197,7 +197,7 @@ export default function Sidebar() {
         {menu.map((section) => (
           <div key={section.title} className="mb-5">
             {!collapsed && (
-              <p className="mb-2 hidden px-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500 md:block">
+              <p className="mb-2 hidden px-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#9eb2c8] md:block">
                 {section.title}
               </p>
             )}
@@ -217,21 +217,21 @@ export default function Sidebar() {
                       text-[13px] font-medium transition-all duration-200
                       ${
                         active
-                          ? "bg-gradient-to-r from-blue-500/18 via-cyan-500/10 to-transparent text-white ring-1 ring-inset ring-blue-400/25 shadow-[0_6px_18px_rgba(2,6,23,0.4)]"
-                          : "text-slate-400 hover:bg-white/[0.04] hover:text-white"
+                          ? "bg-[#244c75] text-white ring-1 ring-inset ring-[#f2c15d]/55 shadow-sm"
+                          : "text-[#c2d0df] hover:bg-white/10 hover:text-white"
                       }
                       ${collapsed ? "justify-center" : "justify-center md:justify-start"}
                     `}
                   >
                     {active && (
-                      <span className="absolute bottom-2 left-0 top-2 w-[3px] rounded-full bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.85)]" />
+                      <span className="absolute bottom-2 left-0 top-2 w-[3px] rounded-full bg-[#f2c15d]" />
                     )}
 
                     <span
                       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
                         active
-                          ? "bg-cyan-500/15 text-cyan-300 ring-1 ring-inset ring-cyan-400/20"
-                          : "bg-slate-900/60 text-slate-400 group-hover:bg-slate-800/80 group-hover:text-slate-200"
+                          ? "bg-[#f2c15d]/15 text-[#f6d27c] ring-1 ring-inset ring-[#f2c15d]/25"
+                          : "bg-white/5 text-[#b8c8d9] group-hover:bg-white/10 group-hover:text-white"
                       }`}
                     >
                       <Icon size={16} />
@@ -244,7 +244,7 @@ export default function Sidebar() {
                     )}
 
                     {active && !collapsed && (
-                      <span className="ml-auto hidden h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.9)] md:block" />
+                      <span className="ml-auto hidden h-1.5 w-1.5 rounded-full bg-[#f2c15d] md:block" />
                     )}
                   </Link>
                 );
@@ -255,7 +255,7 @@ export default function Sidebar() {
       </nav>
 
       {/* Bottom Settings + Profile Footer */}
-      <div className="space-y-2.5 border-t border-white/[0.06] p-3">
+      <div className="space-y-2.5 border-t border-white/[0.1] p-3">
         <Link
           href="/settings"
           title="Settings"
@@ -264,13 +264,13 @@ export default function Sidebar() {
             text-[13px] font-medium transition-all duration-200
             ${
               isActive(pathname, "/settings")
-                ? "bg-gradient-to-r from-blue-500/18 to-cyan-500/10 text-white ring-1 ring-inset ring-blue-400/25"
-                : "text-slate-400 hover:bg-white/[0.04] hover:text-white"
+                ? "bg-[#244c75] text-white ring-1 ring-inset ring-[#f2c15d]/55"
+                : "text-[#c2d0df] hover:bg-white/10 hover:text-white"
             }
             ${collapsed ? "justify-center" : "justify-center md:justify-start"}
           `}
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-900/60 text-slate-400 transition-colors group-hover:bg-slate-800/80 group-hover:text-slate-200">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/5 text-[#b8c8d9] transition-colors group-hover:bg-white/10 group-hover:text-white">
             <Settings size={16} />
           </span>
           {!collapsed && (
@@ -280,7 +280,7 @@ export default function Sidebar() {
 
         <Link
           href="/settings"
-          className={`flex items-center gap-3 rounded-xl border border-white/[0.07] bg-slate-900/55 p-2.5 transition hover:border-white/[0.15] hover:bg-slate-900/85 ${
+          className={`flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-2.5 transition hover:border-white/20 hover:bg-white/10 ${
             collapsed ? "justify-center" : "justify-center md:justify-start"
           }`}
         >
@@ -291,7 +291,7 @@ export default function Sidebar() {
               className="h-9 w-9 shrink-0 rounded-lg object-cover ring-1 ring-white/10"
             />
           ) : (
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-cyan-500 text-xs font-bold text-white shadow-[0_0_14px_rgba(37,99,235,0.25)]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#f2c15d] text-xs font-bold text-[#173b63] shadow-sm">
               {adminInitials}
             </div>
           )}
@@ -303,7 +303,7 @@ export default function Sidebar() {
               </p>
               <div className="mt-0.5 flex items-center gap-1.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.85)]" />
-                <span className="text-[11px] text-slate-400">Online</span>
+                <span className="text-[11px] text-[#c2d0df]">Online</span>
               </div>
             </div>
           )}

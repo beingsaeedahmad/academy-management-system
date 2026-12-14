@@ -135,27 +135,41 @@ export default function AttendanceRegister({
     lastFocusScrollAtRef.current = now;
 
     const main = container.closest("main");
-    if (main) {
-      const mainRect = main.getBoundingClientRect();
-      const cellRect = cell.getBoundingClientRect();
-      const verticalInset = Math.min(120, Math.max(56, main.clientHeight * 0.16));
-      const topEdge = mainRect.top + verticalInset;
-      const bottomEdge = mainRect.bottom - verticalInset;
-      let verticalDelta = 0;
+    const mainCanScroll = Boolean(
+      main && main.scrollHeight > main.clientHeight + 1
+    );
+    const mainRect = main?.getBoundingClientRect();
+    const headerBottom = mainCanScroll
+      ? 0
+      : (document.querySelector("header")?.getBoundingClientRect().bottom ?? 0);
+    const viewportTop = mainCanScroll
+      ? (mainRect?.top ?? 0)
+      : Math.max(0, headerBottom);
+    const viewportBottom = mainCanScroll
+      ? (mainRect?.bottom ?? window.innerHeight)
+      : window.innerHeight;
+    const availableHeight = viewportBottom - viewportTop;
+    const verticalInset = Math.min(120, Math.max(56, availableHeight * 0.16));
+    const topEdge = viewportTop + verticalInset;
+    const bottomEdge = viewportBottom - verticalInset;
+    const cellRect = cell.getBoundingClientRect();
+    let verticalDelta = 0;
 
-      if (cellRect.top < topEdge) {
-        verticalDelta = cellRect.top - topEdge;
-      } else if (cellRect.bottom > bottomEdge) {
-        verticalDelta = cellRect.bottom - bottomEdge;
-      }
+    if (cellRect.top < topEdge) {
+      verticalDelta = cellRect.top - topEdge;
+    } else if (cellRect.bottom > bottomEdge) {
+      verticalDelta = cellRect.bottom - bottomEdge;
+    }
 
-      if (verticalDelta !== 0) {
+    if (verticalDelta !== 0) {
+      if (mainCanScroll && main) {
         main.scrollBy({ top: verticalDelta, behavior });
+      } else {
+        window.scrollBy({ top: verticalDelta, behavior });
       }
     }
 
     const containerRect = container.getBoundingClientRect();
-    const cellRect = cell.getBoundingClientRect();
     const leftEdge = containerRect.left + 296 + 8;
     const pinnedSummaryWidth = window.matchMedia("(min-width: 1024px)").matches
       ? 192
@@ -452,7 +466,7 @@ export default function AttendanceRegister({
                           date.isToday
                             ? "bg-blue-600 text-white"
                             : date.isSunday
-                              ? "bg-rose-950/70 text-rose-300"
+                              ? "bg-blue-950/30 text-blue-300"
                               : "bg-slate-900 text-slate-300"
                         }`}
                       >

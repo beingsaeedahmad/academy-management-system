@@ -414,7 +414,7 @@ export default function AcademyPerformance({
                 cy="56"
                 r="46"
                 fill="none"
-                stroke="rgb(30 41 59 / 0.8)"
+                stroke="var(--chart-grid)"
                 strokeWidth="7"
               />
 
@@ -441,12 +441,12 @@ export default function AcademyPerformance({
                 >
                   <stop
                     offset="0%"
-                    stopColor="#8b5cf6"
+                    stopColor="#4169e1"
                   />
 
                   <stop
                     offset="100%"
-                    stopColor="#22d3ee"
+                    stopColor="#22a889"
                   />
                 </linearGradient>
               </defs>

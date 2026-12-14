@@ -15,7 +15,7 @@ export default function AppShell({
   const hideSidebar = isAttendancePage || isSettingsPage;
 
   return (
-    <div className="relative min-h-screen bg-[var(--background)] text-[var(--foreground)]">
+    <div className="app-shell relative min-h-screen bg-[var(--background)] text-[var(--foreground)]">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(37,99,235,0.10)_0%,_transparent_48%)]" />
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(148,163,184,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.035)_1px,transparent_1px)] bg-[size:56px_56px]" />
 
@@ -24,7 +24,7 @@ export default function AppShell({
 
         <div className="flex min-h-screen min-w-0 flex-1 flex-col">
           <Navbar showBackToDashboard={hideSidebar} />
-          <main className="flex-1 overflow-y-auto scrollbar-hide">
+          <main className="app-main flex-1 overflow-y-auto scrollbar-hide">
             {children}
           </main>
         </div>

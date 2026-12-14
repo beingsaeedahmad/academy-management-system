@@ -207,6 +207,7 @@ export default function GlobalSearch() {
         autoComplete="off"
         placeholder="Search students, fees, notes..."
         className="
+          app-global-search-input
           h-12
           w-full
           rounded-2xl
@@ -252,6 +253,7 @@ export default function GlobalSearch() {
           role="region"
           aria-label="Search results"
           className="
+            app-global-search-popover
             absolute
             mt-3
             w-full

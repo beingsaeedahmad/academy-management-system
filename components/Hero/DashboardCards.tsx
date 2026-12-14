@@ -26,8 +26,6 @@ type KpiCard = {
   cta: string;
   href: string;
   icon: React.ElementType;
-  accentLine: string;
-  glowBg: string;
   hoverBorder: string;
   iconBg: string;
   iconRing: string;
@@ -48,8 +46,6 @@ const kpiCards: KpiCard[] = [
     cta: "View students",
     href: "/students",
     icon: GraduationCap,
-    accentLine: "via-blue-400/70",
-    glowBg: "bg-blue-500/15",
     hoverBorder: "hover:border-blue-400/30",
     iconBg: "bg-blue-500/12",
     iconRing: "ring-blue-400/20",
@@ -67,8 +63,6 @@ const kpiCards: KpiCard[] = [
     cta: "Mark attendance",
     href: "/attendance",
     icon: CalendarCheck2,
-    accentLine: "via-emerald-400/70",
-    glowBg: "bg-emerald-500/15",
     hoverBorder: "hover:border-emerald-400/30",
     iconBg: "bg-emerald-500/12",
     iconRing: "ring-emerald-400/20",
@@ -87,8 +81,6 @@ const kpiCards: KpiCard[] = [
     cta: "Manage fees",
     href: "/fees",
     icon: Wallet,
-    accentLine: "via-cyan-400/70",
-    glowBg: "bg-cyan-500/15",
     hoverBorder: "hover:border-cyan-400/30",
     iconBg: "bg-cyan-500/12",
     iconRing: "ring-cyan-400/20",
@@ -114,8 +106,6 @@ const kpiCards: KpiCard[] = [
     cta: "Review dues",
     href: "/fees",
     icon: AlertCircle,
-    accentLine: "via-amber-400/70",
-    glowBg: "bg-amber-500/15",
     hoverBorder: "hover:border-amber-400/30",
     iconBg: "bg-amber-500/12",
     iconRing: "ring-amber-400/20",
@@ -254,13 +244,15 @@ export default function DashboardCards() {
           <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/20 bg-cyan-500/10 px-3 py-1">
             <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
             <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cyan-300">
-              Command Center
+              Academy Overview
             </span>
           </div>
           <h1 className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-            {greeting}, Sir Saeed
+            Admin Dashboard
           </h1>
-      
+          <p className="mt-1 text-sm text-slate-400">
+            {greeting}, Sir Saeed. Here&apos;s your academy at a glance.
+          </p>
         </div>
 
         {loading ? (
@@ -325,13 +317,6 @@ export default function DashboardCards() {
                 <article
                   className={`relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-b from-slate-900/85 via-slate-900/65 to-slate-950/95 p-5 sm:p-6 shadow-[0_10px_30px_rgba(2,6,23,0.45),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_rgba(2,6,23,0.65),inset_0_1px_0_rgba(255,255,255,0.1)] ${card.hoverBorder}`}
                 >
-                  <div
-                    className={`pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent ${card.accentLine} to-transparent opacity-80`}
-                  />
-                  <div
-                    className={`pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full blur-2xl transition-opacity duration-300 opacity-30 group-hover:opacity-70 ${card.glowBg}`}
-                  />
-
                   <div>
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">

@@ -13,7 +13,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { GraduationCap, Wallet } from "lucide-react";
+import { GraduationCap, TrendingUp, Wallet } from "lucide-react";
 
 import Card from "../UI/Card";
 import {
@@ -21,18 +21,17 @@ import {
   type DashboardChartsData,
 } from "@/actions/dashboardActions";
 
-type LeftTab = "classes" | "admissions";
 type RightTab = "revenue" | "split";
 
 const CLASS_PALETTE = [
-  "#22d3ee", // cyan-400
-  "#3b82f6", // blue-500
-  "#6366f1", // indigo-500
-  "#8b5cf6", // violet-500
-  "#0ea5e9", // sky-500
-  "#14b8a6", // teal-500
-  "#38bdf8", // sky-400
-  "#a855f7", // purple-500
+  "#4169e1",
+  "#22a889",
+  "#f3c64e",
+  "#ed6672",
+  "#6585ed",
+  "#0ea5a5",
+  "#9b8afc",
+  "#ed9a50",
 ];
 
 function ClassPieTooltip({
@@ -122,26 +121,26 @@ function RevenueTooltip({
         <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">
           {label}
         </p>
-        <span className="rounded-full bg-cyan-500/15 px-2 py-0.5 text-[10px] font-semibold text-cyan-300">
+        <span className="rounded-full bg-blue-500/10 px-2 py-0.5 text-[10px] font-semibold text-blue-300">
           {pct}% rate
         </span>
       </div>
       <div className="mt-2 space-y-1.5 text-xs">
         <div className="flex items-center justify-between gap-4">
           <span className="flex items-center gap-1.5 text-slate-400">
-            <span className="h-2 w-2 rounded-full bg-cyan-400" />
+            <span className="h-2 w-2 rounded-full bg-blue-500" />
             Collected
           </span>
-          <span className="font-semibold tabular-nums text-cyan-300">
+          <span className="font-semibold tabular-nums text-blue-300">
             Rs. {row.collected.toLocaleString()}
           </span>
         </div>
         <div className="flex items-center justify-between gap-4">
           <span className="flex items-center gap-1.5 text-slate-400">
-            <span className="h-2 w-2 rounded-full bg-amber-400" />
+            <span className="h-2 w-2 rounded-full bg-rose-500" />
             Pending
           </span>
-          <span className="font-semibold tabular-nums text-amber-300">
+          <span className="font-semibold tabular-nums text-rose-300">
             Rs. {row.pending.toLocaleString()}
           </span>
         </div>
@@ -166,7 +165,6 @@ function ChartSkeleton() {
 export default function Charts() {
   const [chartData, setChartData] = useState<DashboardChartsData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [leftTab, setLeftTab] = useState<LeftTab>("classes");
   const [rightTab, setRightTab] = useState<RightTab>("revenue");
   const [hoveredClass, setHoveredClass] = useState<string | null>(null);
 
@@ -305,50 +303,17 @@ export default function Charts() {
   }, [chartData]);
 
   return (
-    <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-      {/* LEFT CARD: Class Donut + Ranked Progress Breakdown (or 6-Mo Admissions Curve) */}
+    <div className="grid grid-cols-1 gap-5 xl:grid-cols-2 2xl:grid-cols-3">
+      {/* Class distribution */}
       <Card
         hover={false}
-        title={
-          leftTab === "classes" ? "Class Enrollment Share" : "Monthly Admissions"
-        }
-        subtitle={
-          leftTab === "classes"
-            ? `${classStats.totalStudents} students distributed across ${classStats.totalClasses} classes`
-            : `${admissionsStats.total} new enrollments over the last 6 months`
-        }
+        title="Class Enrollment Share"
+        subtitle={`${classStats.totalStudents} students distributed across ${classStats.totalClasses} classes`}
         icon={<GraduationCap size={19} />}
-        action={
-          <div className="inline-flex rounded-xl border border-white/[0.08] bg-slate-950/80 p-1">
-            <button
-              type="button"
-              onClick={() => setLeftTab("classes")}
-              className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
-                leftTab === "classes"
-                  ? "bg-cyan-500/20 text-cyan-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
-                  : "text-slate-400 hover:text-slate-200"
-              }`}
-            >
-              By Class
-            </button>
-            <button
-              type="button"
-              onClick={() => setLeftTab("admissions")}
-              className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
-                leftTab === "admissions"
-                  ? "bg-cyan-500/20 text-cyan-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
-                  : "text-slate-400 hover:text-slate-200"
-              }`}
-            >
-              6-Mo Trend
-            </button>
-          </div>
-        }
       >
         {loading ? (
           <ChartSkeleton />
-        ) : leftTab === "classes" ? (
-          classStats.slices.length === 0 ? (
+        ) : classStats.slices.length === 0 ? (
             <div className="flex h-[270px] items-center justify-center text-sm text-slate-500">
               No class enrollment data available yet.
             </div>
@@ -365,10 +330,10 @@ export default function Charts() {
                         nameKey="className"
                         cx="50%"
                         cy="50%"
-                        innerRadius={62}
-                        outerRadius={88}
+                        innerRadius={50}
+                        outerRadius={76}
                         paddingAngle={3}
-                        stroke="rgba(2, 8, 23, 0.9)"
+                        stroke="var(--chart-hole)"
                         strokeWidth={2}
                       >
                         {classStats.slices.map((slice) => (
@@ -394,7 +359,7 @@ export default function Charts() {
                     <span className="mt-0.5 text-3xl font-bold tabular-nums tracking-tight text-white">
                       {classStats.totalStudents}
                     </span>
-                    <span className="text-[11px] text-cyan-300/90">
+                    <span className="text-[11px] text-blue-300">
                       {classStats.totalClasses} classes
                     </span>
                   </div>
@@ -446,7 +411,7 @@ export default function Charts() {
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3 text-xs">
                 <span className="text-slate-400">
                   Top Class:{" "}
-                  <strong className="text-cyan-300">
+                  <strong className="text-blue-300">
                     {classStats.topClass
                       ? `Class ${classStats.topClass.className} (${classStats.topClass.students} students)`
                       : "—"}
@@ -460,7 +425,17 @@ export default function Charts() {
                 </span>
               </div>
             </div>
-          )
+          )}
+      </Card>
+
+      <Card
+        hover={false}
+        title="Monthly Admissions"
+        subtitle={`${admissionsStats.total} new enrollments over the last 6 months`}
+        icon={<TrendingUp size={19} />}
+      >
+        {loading ? (
+          <ChartSkeleton />
         ) : (
           <div className="space-y-4">
             <ResponsiveContainer width="100%" height={225}>
@@ -476,44 +451,44 @@ export default function Charts() {
                     x2="0"
                     y2="1"
                   >
-                    <stop offset="0%" stopColor="#3b82f6" stopOpacity={0.4} />
-                    <stop offset="100%" stopColor="#3b82f6" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#4169e1" stopOpacity={0.28} />
+                    <stop offset="100%" stopColor="#4169e1" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid
                   strokeDasharray="3 3"
-                  stroke="rgba(148, 163, 184, 0.08)"
+                  stroke="var(--chart-grid)"
                   vertical={false}
                 />
                 <XAxis
                   dataKey="month"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "#94a3b8", fontSize: 11 }}
+                  tick={{ fill: "var(--chart-tick)", fontSize: 11 }}
                 />
                 <YAxis
                   allowDecimals={false}
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "#64748b", fontSize: 11 }}
+                  tick={{ fill: "var(--chart-tick)", fontSize: 11 }}
                 />
                 <Tooltip content={<AdmissionsTooltip />} />
                 <Area
                   type="monotone"
                   dataKey="students"
-                  stroke="#60a5fa"
+                  stroke="#4169e1"
                   strokeWidth={2.5}
                   fill="url(#admissionsGradient)"
                   dot={{
                     r: 3.5,
-                    fill: "#60a5fa",
-                    stroke: "#0f172a",
+                    fill: "#4169e1",
+                    stroke: "var(--chart-hole)",
                     strokeWidth: 1.5,
                   }}
                   activeDot={{
                     r: 5.5,
-                    fill: "#60a5fa",
-                    stroke: "#0f172a",
+                    fill: "#4169e1",
+                    stroke: "var(--chart-hole)",
                     strokeWidth: 2,
                   }}
                 />
@@ -540,7 +515,7 @@ export default function Charts() {
         )}
       </Card>
 
-      {/* RIGHT CARD: Dual-Series Glowing Area Revenue Chart + Current Month Breakdown */}
+      {/* Fee collection trend and current-month breakdown */}
       <Card
         hover={false}
         title={
@@ -561,7 +536,7 @@ export default function Charts() {
               onClick={() => setRightTab("revenue")}
               className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
                 rightTab === "revenue"
-                  ? "bg-cyan-500/20 text-cyan-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
+                  ? "bg-blue-500/10 text-blue-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
                   : "text-slate-400 hover:text-slate-200"
               }`}
             >
@@ -572,7 +547,7 @@ export default function Charts() {
               onClick={() => setRightTab("split")}
               className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
                 rightTab === "split"
-                  ? "bg-cyan-500/20 text-cyan-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
+                  ? "bg-blue-500/10 text-blue-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
                   : "text-slate-400 hover:text-slate-200"
               }`}
             >
@@ -598,8 +573,8 @@ export default function Charts() {
                     x2="0"
                     y2="1"
                   >
-                    <stop offset="0%" stopColor="#22d3ee" stopOpacity={0.35} />
-                    <stop offset="100%" stopColor="#22d3ee" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#4169e1" stopOpacity={0.32} />
+                    <stop offset="100%" stopColor="#4169e1" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient
                     id="pendingAreaGrad"
@@ -608,25 +583,25 @@ export default function Charts() {
                     x2="0"
                     y2="1"
                   >
-                    <stop offset="0%" stopColor="#f59e0b" stopOpacity={0.25} />
-                    <stop offset="100%" stopColor="#f59e0b" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#ed6672" stopOpacity={0.24} />
+                    <stop offset="100%" stopColor="#ed6672" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid
                   strokeDasharray="3 3"
-                  stroke="rgba(148, 163, 184, 0.08)"
+                  stroke="var(--chart-grid)"
                   vertical={false}
                 />
                 <XAxis
                   dataKey="month"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "#94a3b8", fontSize: 11 }}
+                  tick={{ fill: "var(--chart-tick)", fontSize: 11 }}
                 />
                 <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "#64748b", fontSize: 11 }}
+                  tick={{ fill: "var(--chart-tick)", fontSize: 11 }}
                   tickFormatter={(value: number) =>
                     value >= 1000
                       ? `${Math.round(value / 1000)}k`
@@ -644,39 +619,39 @@ export default function Charts() {
                 <Area
                   type="monotone"
                   dataKey="collected"
-                  stroke="#22d3ee"
+                  stroke="#4169e1"
                   strokeWidth={2.5}
                   fill="url(#collectedAreaGrad)"
                   dot={{
                     r: 3.5,
-                    fill: "#22d3ee",
-                    stroke: "#020817",
+                    fill: "#4169e1",
+                    stroke: "var(--chart-hole)",
                     strokeWidth: 1.5,
                   }}
                   activeDot={{
                     r: 5.5,
-                    fill: "#22d3ee",
-                    stroke: "#020817",
+                    fill: "#4169e1",
+                    stroke: "var(--chart-hole)",
                     strokeWidth: 2,
                   }}
                 />
                 <Area
                   type="monotone"
                   dataKey="pending"
-                  stroke="#f59e0b"
+                  stroke="#ed6672"
                   strokeWidth={2}
                   strokeDasharray="5 4"
                   fill="url(#pendingAreaGrad)"
                   dot={{
                     r: 3,
-                    fill: "#f59e0b",
-                    stroke: "#020817",
+                    fill: "#ed6672",
+                    stroke: "var(--chart-hole)",
                     strokeWidth: 1.5,
                   }}
                   activeDot={{
                     r: 5,
-                    fill: "#f59e0b",
-                    stroke: "#020817",
+                    fill: "#ed6672",
+                    stroke: "var(--chart-hole)",
                     strokeWidth: 2,
                   }}
                 />
@@ -686,17 +661,17 @@ export default function Charts() {
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3 text-xs">
               <div className="flex items-center gap-4">
                 <span className="inline-flex items-center gap-1.5 text-slate-300">
-                  <span className="h-2.5 w-2.5 rounded-full bg-cyan-400" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-blue-500" />
                   Collected
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-slate-300">
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
                   Pending Dues
                 </span>
               </div>
               <span className="tabular-nums text-slate-400">
                 Avg / Mo:{" "}
-                <strong className="text-cyan-300">
+                <strong className="text-blue-300">
                   Rs. {revenueStats.avgCollected.toLocaleString()}
                 </strong>
               </span>

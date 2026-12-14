@@ -71,6 +71,22 @@ export default function useAttendanceGrid(students: Student[]) {
     loadError?.key === requestKey ? loadError.message : null;
 
   useEffect(() => {
+    const handleAutomaticAttendance = () => {
+      setReloadKey((current) => current + 1);
+    };
+
+    window.addEventListener(
+      "attendance-auto-marked",
+      handleAutomaticAttendance
+    );
+    return () =>
+      window.removeEventListener(
+        "attendance-auto-marked",
+        handleAutomaticAttendance
+      );
+  }, []);
+
+  useEffect(() => {
     if (!students.length) return;
 
     let active = true;

@@ -68,7 +68,7 @@ const defaultSettings: SettingsData = {
   },
 
   appearance: {
-    theme: "dark",
+    theme: "light",
     accentColor: "blue",
     sidebarDensity: "comfortable",
   },
@@ -153,7 +153,7 @@ function applyAppearanceToDom(appearance: AppearanceSettingsType) {
   const root = document.documentElement;
 
   const prefersDark =
-    window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? true;
+    window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
   const useDark =
     appearance.theme === "dark" ||
     (appearance.theme === "system" && prefersDark);
@@ -164,8 +164,8 @@ function applyAppearanceToDom(appearance: AppearanceSettingsType) {
     root.dataset.theme = "dark";
     localStorage.setItem("academy-theme", "dark");
   } else {
-    root.style.setProperty("--background", "#f8fafc");
-    root.style.setProperty("--foreground", "#0f172a");
+    root.style.setProperty("--background", "#f2f4f7");
+    root.style.setProperty("--foreground", "#202b3c");
     root.dataset.theme = "light";
     localStorage.setItem("academy-theme", "light");
   }

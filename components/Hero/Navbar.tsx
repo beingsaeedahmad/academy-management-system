@@ -74,7 +74,7 @@ export default function Navbar({
   showBackToDashboard?: boolean;
 }) {
   const [currentTime, setCurrentTime] = useState("");
-  const [dark, setDark] = useState(true);
+  const [dark, setDark] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [alertsOpen, setAlertsOpen] = useState(false);
   const [adminName, setAdminName] = useState("Saeed Ahmad");
@@ -86,11 +86,11 @@ export default function Navbar({
     const root = document.documentElement;
     root.style.setProperty(
       "--background",
-      nextDark ? "#020817" : "#f8fafc"
+      nextDark ? "#020817" : "#f2f4f7"
     );
     root.style.setProperty(
       "--foreground",
-      nextDark ? "#f8fafc" : "#0f172a"
+      nextDark ? "#f8fafc" : "#202b3c"
     );
     root.dataset.theme = nextDark ? "dark" : "light";
     setDark(nextDark);
@@ -129,7 +129,7 @@ export default function Navbar({
           ? "light"
           : legacyTheme === "dark"
             ? "dark"
-            : "system";
+            : "light";
       applyTheme(resolveDarkTheme(preference));
     };
 

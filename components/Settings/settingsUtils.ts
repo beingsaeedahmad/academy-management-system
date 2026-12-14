@@ -95,7 +95,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   /* ------------------------------------------------------------------------ */
 
   appearance: {
-    theme: "dark",
+    theme: "light",
     accentColor: "blue",
     sidebarDensity: "comfortable",
   },

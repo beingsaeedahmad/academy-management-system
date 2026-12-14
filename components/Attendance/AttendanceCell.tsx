@@ -52,7 +52,7 @@ export default function AttendanceCell({
   return (
     <td
       className={`border border-slate-800 p-0 ${
-        isSunday ? "bg-slate-900/70" : "bg-slate-950/30"
+        isSunday ? "bg-blue-950/30" : "bg-slate-950/30"
       }`}
     >
       <button

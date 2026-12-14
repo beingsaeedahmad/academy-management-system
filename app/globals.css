@@ -1,10 +1,28 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
+  --background: #f2f4f7;
+  --foreground: #202b3c;
+  --panel: #ffffff;
+  --panel-muted: #f7f9fc;
+  --panel-border: #e2e7ee;
+  --accent-color: #4263eb;
+  --chart-grid: #e7ebf1;
+  --chart-tick: #738096;
+  --chart-hole: #ffffff;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
   --background: #020817;
   --foreground: #f8fafc;
   --panel: #07111f;
+  --panel-muted: #0f172a;
   --panel-border: rgba(148, 163, 184, 0.12);
+  --chart-grid: rgba(148, 163, 184, 0.12);
+  --chart-tick: #94a3b8;
+  --chart-hole: #020817;
 }
 
 @theme inline {
@@ -30,7 +48,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid rgba(56, 189, 248, 0.7);
+  outline: 2px solid rgba(56, 120, 230, 0.65);
   outline-offset: 2px;
 }
 
@@ -42,6 +60,164 @@ body {
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+html[data-theme="light"] .app-main {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+html[data-theme="light"] .app-main [class*="bg-slate-950"],
+html[data-theme="light"] .app-main [class*="bg-slate-900"],
+html[data-theme="light"] .app-main [class*="bg-[#020817"],
+html[data-theme="light"] .app-main [class*="bg-[#020617"],
+html[data-theme="light"] .app-main [class*="bg-[#071121"],
+html[data-theme="light"] .app-main [class*="bg-[#07111f"],
+html[data-theme="light"] .app-main [class*="bg-[#07101f"],
+html[data-theme="light"] .app-main [class*="bg-[#0B1220"],
+html[data-theme="light"] .app-main [class*="bg-[#0B1120"],
+html[data-theme="light"] .app-main [class*="bg-[#0b1220"],
+html[data-theme="light"] .app-main [class*="bg-[#0f172a"],
+html[data-theme="light"] .app-main [class*="bg-[#050d1c"] {
+  background-color: var(--panel);
+}
+
+html[data-theme="light"] .app-main [class*="from-[#101c31"],
+html[data-theme="light"] .app-main [class*="via-[#0e192c"],
+html[data-theme="light"] .app-main [class*="to-[#101a2d"],
+html[data-theme="light"] .app-main [class*="to-[#07152d"] {
+  background-image: none;
+  background-color: var(--panel);
+}
+
+html[data-theme="light"] .app-main [class*="bg-[#020817]/"] {
+  background-color: rgba(255, 255, 255, 0.78);
+}
+
+html[data-theme="light"] .app-main [class*="bg-slate-800"],
+html[data-theme="light"] .app-main [class*="bg-slate-700"] {
+  background-color: var(--panel-muted);
+}
+
+html[data-theme="light"] .app-main [class*="bg-blue-950"] {
+  background-color: #eaf0ff;
+}
+
+html[data-theme="light"] .app-main [class*="from-slate-"],
+html[data-theme="light"] .app-main [class*="via-slate-"],
+html[data-theme="light"] .app-main [class*="to-slate-"] {
+  background-image: none;
+  background-color: var(--panel);
+}
+
+html[data-theme="light"] .app-main [class*="border-white"],
+html[data-theme="light"] .app-main [class*="border-slate-800"],
+html[data-theme="light"] .app-main [class*="border-slate-700"] {
+  border-color: var(--panel-border);
+}
+
+html[data-theme="light"] .app-main [class*="divide-white"] > :not(:last-child) {
+  border-color: var(--panel-border);
+}
+
+html[data-theme="light"] .app-main [class~="text-white"],
+html[data-theme="light"] .app-main [class*="text-white/"],
+html[data-theme="light"] .app-main [class*="group-hover:text-white"] {
+  color: #202b3c;
+}
+
+html[data-theme="light"] .app-main [class*="text-slate-100"],
+html[data-theme="light"] .app-main [class*="text-slate-200"],
+html[data-theme="light"] .app-main [class*="text-slate-300"] {
+  color: #344256;
+}
+
+html[data-theme="light"] .app-main [class*="text-slate-400"],
+html[data-theme="light"] .app-main [class*="text-slate-500"],
+html[data-theme="light"] .app-main [class*="text-slate-600"] {
+  color: #718096;
+}
+
+html[data-theme="light"] .app-main [class*="text-blue-300"],
+html[data-theme="light"] .app-main [class*="text-blue-400"],
+html[data-theme="light"] .app-main [class*="text-cyan-300"],
+html[data-theme="light"] .app-main [class*="text-cyan-400"] {
+  color: #3561d8;
+}
+
+html[data-theme="light"] .app-main [class*="text-emerald-300"],
+html[data-theme="light"] .app-main [class*="text-emerald-400"],
+html[data-theme="light"] .app-main [class*="text-green-400"] {
+  color: #16835d;
+}
+
+html[data-theme="light"] .app-main [class*="text-amber-300"],
+html[data-theme="light"] .app-main [class*="text-amber-400"],
+html[data-theme="light"] .app-main [class*="text-yellow-300"],
+html[data-theme="light"] .app-main [class*="text-yellow-400"] {
+  color: #a56a08;
+}
+
+html[data-theme="light"] .app-main [class*="text-rose-300"],
+html[data-theme="light"] .app-main [class*="text-rose-400"],
+html[data-theme="light"] .app-main [class*="text-red-300"],
+html[data-theme="light"] .app-main [class*="text-red-400"] {
+  color: #c33b48;
+}
+
+html[data-theme="light"] .app-main [class~="text-white"][class*="bg-blue-"]:not([class*="bg-blue-950"]),
+html[data-theme="light"] .app-main [class~="text-white"][class*="bg-cyan-"],
+html[data-theme="light"] .app-main [class~="text-white"][class*="bg-emerald-"],
+html[data-theme="light"] .app-main [class~="text-white"][class*="bg-indigo-"],
+html[data-theme="light"] .app-main [class~="text-white"][class*="bg-rose-"],
+html[data-theme="light"] .app-main [class~="text-white"][class*="bg-red-"],
+html[data-theme="light"] .app-main [class~="text-white"][class*="bg-violet-"],
+html[data-theme="light"] .app-main [class~="text-white"][class*="bg-gradient-to-r"] {
+  color: #ffffff;
+}
+
+html[data-theme="light"] .app-main input,
+html[data-theme="light"] .app-main textarea,
+html[data-theme="light"] .app-main select {
+  color-scheme: light;
+}
+
+html[data-theme="light"] .app-main [class*="placeholder:text-slate-"]::placeholder {
+  color: #8a96a8;
+}
+
+html[data-theme="light"] .app-main [class*="shadow-"] {
+  box-shadow: 0 8px 24px rgba(27, 39, 56, 0.06);
+}
+
+html[data-theme="light"] .app-global-search-input {
+  border-color: #e0e5ec;
+  background: #f8fafc;
+  color: #202b3c;
+}
+
+html[data-theme="light"] .app-global-search-input::placeholder {
+  color: #8a96a8;
+}
+
+html[data-theme="light"] .app-global-search-popover {
+  border-color: var(--panel-border);
+  background: var(--panel);
+  color: var(--foreground);
+}
+
+html[data-theme="light"] .app-global-search-popover [class*="bg-slate-900"],
+html[data-theme="light"] .app-global-search-popover [class*="bg-slate-800"] {
+  background-color: var(--panel-muted);
+}
+
+html[data-theme="light"] .app-global-search-popover [class*="border-slate-800"],
+html[data-theme="light"] .app-global-search-popover [class*="border-slate-700"] {
+  border-color: var(--panel-border);
+}
+
+html[data-theme="light"] .app-global-search-popover [class~="text-white"] {
+  color: #202b3c;
 }
 
 @media print {

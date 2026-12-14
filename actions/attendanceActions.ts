@@ -126,6 +126,58 @@ export async function saveAttendance(
   }
 }
 
+export async function autoMarkUnrecordedAttendance(
+  dateKeys: string[]
+): Promise<number> {
+  if (!Array.isArray(dateKeys) || dateKeys.length > 31) {
+    throw new Error("Invalid automatic attendance date range.");
+  }
+
+  const attendanceDates = [...new Set(dateKeys)].flatMap((dateKey) => {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateKey);
+    if (!match) {
+      throw new Error("Invalid automatic attendance date.");
+    }
+
+    const [, yearValue, monthValue, dayValue] = match;
+    const year = Number(yearValue);
+    const month = Number(monthValue);
+    const day = Number(dayValue);
+    const date = new Date(year, month - 1, day, 12, 0, 0, 0);
+
+    if (
+      date.getFullYear() !== year ||
+      date.getMonth() !== month - 1 ||
+      date.getDate() !== day
+    ) {
+      throw new Error("Invalid automatic attendance date.");
+    }
+
+    return date.getDay() === 0 ? [] : [date];
+  });
+
+  if (!attendanceDates.length) return 0;
+
+  const students: { id: string }[] = await prisma.student.findMany({
+    select: { id: true },
+  });
+
+  if (!students.length) return 0;
+
+  const result = await prisma.attendance.createMany({
+    data: attendanceDates.flatMap((date) =>
+      students.map((student) => ({
+        studentId: student.id,
+        date,
+        status: "P",
+      }))
+    ),
+    skipDuplicates: true,
+  });
+
+  return result.count;
+}
+
 // ================= DELETE ATTENDANCE =================
 
 export async function deleteAttendance(
