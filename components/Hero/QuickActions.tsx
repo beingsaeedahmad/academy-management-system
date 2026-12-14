@@ -89,17 +89,19 @@ export default function QuickActions() {
               href={action.href}
               className={`
                 group flex items-center gap-4 rounded-xl
-                border border-slate-800/80
-                bg-slate-900/30
+                border border-white/[0.07]
+                bg-gradient-to-b from-slate-900/70 to-slate-950/85
                 p-4
+                shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]
                 transition-all duration-200
                 hover:-translate-y-0.5
-                hover:bg-slate-900/60
+                hover:bg-slate-900/90
+                hover:shadow-[0_10px_24px_rgba(2,6,23,0.45)]
                 ${action.hoverBorder}
               `}
             >
               <div
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${action.iconBg}`}
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset ring-white/[0.08] transition-transform duration-200 group-hover:scale-105 ${action.iconBg}`}
               >
                 <Icon size={20} className={action.iconColor} />
               </div>

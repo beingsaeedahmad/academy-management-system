@@ -16,6 +16,7 @@ import {
   TrendingUp,
   School,
   AlertCircle,
+  ChevronRight,
 } from "lucide-react";
 
 type Stats = Awaited<ReturnType<typeof getDashboardStats>>;
@@ -23,61 +24,114 @@ type Stats = Awaited<ReturnType<typeof getDashboardStats>>;
 type KpiCard = {
   title: string;
   subtitle: string;
+  cta: string;
   href: string;
   icon: React.ElementType;
-  accent: string;
+  accentLine: string;
+  glowBg: string;
+  hoverBorder: string;
   iconBg: string;
+  iconRing: string;
   iconColor: string;
-  getValue: (stats: Stats) => string;
+  barColor: string;
+  badgeClass: string;
+  isCurrency?: boolean;
+  getRawValue: (stats: Stats) => string;
   getMeta: (stats: Stats) => string;
+  getBadge: (stats: Stats) => string;
+  getProgress: (stats: Stats) => number;
 };
 
 const kpiCards: KpiCard[] = [
   {
     title: "Students",
     subtitle: "Active academy roster",
+    cta: "View students",
     href: "/students",
     icon: GraduationCap,
-    accent: "from-blue-500 to-cyan-400",
-    iconBg: "bg-blue-500/10",
+    accentLine: "via-blue-400/70",
+    glowBg: "bg-blue-500/15",
+    hoverBorder: "hover:border-blue-400/30",
+    iconBg: "bg-blue-500/12",
+    iconRing: "ring-blue-400/20",
     iconColor: "text-blue-400",
-    getValue: (stats) => stats.totalStudents.toLocaleString(),
+    barColor: "bg-gradient-to-r from-blue-500 to-cyan-400",
+    badgeClass: "border-blue-500/20 bg-blue-500/10 text-blue-300",
+    getRawValue: (stats) => stats.totalStudents.toLocaleString(),
     getMeta: (stats) => `${stats.totalClasses} classes enrolled`,
+    getBadge: (stats) => `${stats.totalClasses} classes`,
+    getProgress: (stats) => (stats.totalStudents > 0 ? 100 : 0),
   },
   {
     title: "Attendance",
     subtitle: "Marked present today",
+    cta: "Mark attendance",
     href: "/attendance",
     icon: CalendarCheck2,
-    accent: "from-emerald-500 to-teal-400",
-    iconBg: "bg-emerald-500/10",
+    accentLine: "via-emerald-400/70",
+    glowBg: "bg-emerald-500/15",
+    hoverBorder: "hover:border-emerald-400/30",
+    iconBg: "bg-emerald-500/12",
+    iconRing: "ring-emerald-400/20",
     iconColor: "text-emerald-400",
-    getValue: (stats) => stats.presentStudents.toLocaleString(),
+    barColor: "bg-gradient-to-r from-emerald-500 to-teal-400",
+    badgeClass: "border-emerald-500/20 bg-emerald-500/10 text-emerald-300",
+    getRawValue: (stats) => stats.presentStudents.toLocaleString(),
     getMeta: (stats) =>
       `${stats.attendanceRate}% rate · ${stats.absentStudents} absent`,
+    getBadge: (stats) => `${stats.attendanceRate}% rate`,
+    getProgress: (stats) => Math.min(100, Math.max(0, stats.attendanceRate)),
   },
   {
     title: "Fees Collected",
-    subtitle: "This month",
+    subtitle: "Collected this month",
+    cta: "Manage fees",
     href: "/fees",
     icon: Wallet,
-    accent: "from-cyan-500 to-sky-400",
-    iconBg: "bg-cyan-500/10",
+    accentLine: "via-cyan-400/70",
+    glowBg: "bg-cyan-500/15",
+    hoverBorder: "hover:border-cyan-400/30",
+    iconBg: "bg-cyan-500/12",
+    iconRing: "ring-cyan-400/20",
     iconColor: "text-cyan-400",
-    getValue: (stats) => `Rs. ${stats.collectedFee.toLocaleString()}`,
+    barColor: "bg-gradient-to-r from-cyan-500 to-sky-400",
+    badgeClass: "border-cyan-500/20 bg-cyan-500/10 text-cyan-300",
+    isCurrency: true,
+    getRawValue: (stats) => stats.collectedFee.toLocaleString(),
     getMeta: (stats) => `Rs. ${stats.pendingFees.toLocaleString()} pending`,
+    getBadge: (stats) => {
+      const total = stats.collectedFee + stats.pendingFees;
+      const pct = total > 0 ? Math.round((stats.collectedFee / total) * 100) : 0;
+      return `${pct}% collected`;
+    },
+    getProgress: (stats) => {
+      const total = stats.collectedFee + stats.pendingFees;
+      return total > 0 ? Math.round((stats.collectedFee / total) * 100) : 0;
+    },
   },
   {
     title: "Pending Dues",
     subtitle: "Outstanding this month",
+    cta: "Review dues",
     href: "/fees",
     icon: AlertCircle,
-    accent: "from-amber-500 to-orange-400",
-    iconBg: "bg-amber-500/10",
+    accentLine: "via-amber-400/70",
+    glowBg: "bg-amber-500/15",
+    hoverBorder: "hover:border-amber-400/30",
+    iconBg: "bg-amber-500/12",
+    iconRing: "ring-amber-400/20",
     iconColor: "text-amber-400",
-    getValue: (stats) => `Rs. ${stats.pendingFees.toLocaleString()}`,
-    getMeta: (stats) =>
-      `Rs. ${stats.overdueFees.toLocaleString()} overdue`,
+    barColor: "bg-gradient-to-r from-amber-500 to-orange-400",
+    badgeClass: "border-amber-500/20 bg-amber-500/10 text-amber-300",
+    isCurrency: true,
+    getRawValue: (stats) => stats.pendingFees.toLocaleString(),
+    getMeta: (stats) => `Rs. ${stats.overdueFees.toLocaleString()} overdue`,
+    getBadge: (stats) =>
+      stats.overdueFees > 0 ? "Overdue alert" : "No overdue",
+    getProgress: (stats) => {
+      const total = stats.collectedFee + stats.pendingFees;
+      return total > 0 ? Math.round((stats.pendingFees / total) * 100) : 0;
+    },
   },
 ];
 
@@ -88,7 +142,9 @@ const modules = [
     href: "/admissions",
     icon: UserPlus,
     color: "text-violet-400",
-    bg: "bg-violet-500/10",
+    bg: "bg-violet-500/12",
+    ring: "ring-violet-400/20",
+    hoverBorder: "hover:border-violet-400/30",
   },
   {
     title: "Classes",
@@ -96,7 +152,9 @@ const modules = [
     href: "/classes",
     icon: School,
     color: "text-sky-400",
-    bg: "bg-sky-500/10",
+    bg: "bg-sky-500/12",
+    ring: "ring-sky-400/20",
+    hoverBorder: "hover:border-sky-400/30",
   },
   {
     title: "Subjects",
@@ -104,7 +162,9 @@ const modules = [
     href: "/subjects",
     icon: BookOpen,
     color: "text-blue-400",
-    bg: "bg-blue-500/10",
+    bg: "bg-blue-500/12",
+    ring: "ring-blue-400/20",
+    hoverBorder: "hover:border-blue-400/30",
   },
   {
     title: "Results",
@@ -112,7 +172,9 @@ const modules = [
     href: "/results",
     icon: BarChart3,
     color: "text-fuchsia-400",
-    bg: "bg-fuchsia-500/10",
+    bg: "bg-fuchsia-500/12",
+    ring: "ring-fuchsia-400/20",
+    hoverBorder: "hover:border-fuchsia-400/30",
   },
   {
     title: "Analytics",
@@ -120,7 +182,9 @@ const modules = [
     href: "/analytics",
     icon: TrendingUp,
     color: "text-amber-400",
-    bg: "bg-amber-500/10",
+    bg: "bg-amber-500/12",
+    ring: "ring-amber-400/20",
+    hoverBorder: "hover:border-amber-400/30",
   },
   {
     title: "Settings",
@@ -128,16 +192,28 @@ const modules = [
     href: "/settings",
     icon: Settings,
     color: "text-slate-300",
-    bg: "bg-slate-500/10",
+    bg: "bg-slate-500/12",
+    ring: "ring-slate-400/20",
+    hoverBorder: "hover:border-slate-500/40",
   },
 ];
 
 function StatCardSkeleton() {
   return (
-    <article className="rounded-2xl border border-slate-800/80 bg-slate-900/40 p-6">
-      <div className="h-4 w-24 animate-pulse rounded bg-slate-800" />
-      <div className="mt-4 h-9 w-32 animate-pulse rounded bg-slate-800" />
-      <div className="mt-3 h-3 w-36 animate-pulse rounded bg-slate-800" />
+    <article className="rounded-2xl border border-white/[0.08] bg-slate-900/60 p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
+      <div className="flex items-start justify-between">
+        <div className="space-y-2">
+          <div className="h-4 w-24 animate-pulse rounded bg-slate-800" />
+          <div className="h-3 w-32 animate-pulse rounded bg-slate-800/70" />
+        </div>
+        <div className="h-11 w-11 animate-pulse rounded-xl bg-slate-800" />
+      </div>
+      <div className="mt-5 h-9 w-36 animate-pulse rounded bg-slate-800" />
+      <div className="mt-4 h-1.5 w-full animate-pulse rounded-full bg-slate-800" />
+      <div className="mt-4 flex justify-between border-t border-white/[0.06] pt-3.5">
+        <div className="h-3 w-24 animate-pulse rounded bg-slate-800" />
+        <div className="h-3 w-16 animate-pulse rounded bg-slate-800" />
+      </div>
     </article>
   );
 }
@@ -176,46 +252,66 @@ export default function DashboardCards() {
     <section className="space-y-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-sm font-medium uppercase tracking-[0.18em] text-cyan-400">
-            Command Center
-          </p>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+          <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/20 bg-cyan-500/10 px-3 py-1">
+            <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
+            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cyan-300">
+              Command Center
+            </span>
+          </div>
+          <h1 className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">
             {greeting}, Administrator
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-slate-400">
+          <p className="mt-1.5 max-w-2xl text-sm text-slate-400">
             Saeed Educational Academy — live operations for admissions,
             attendance, fees, and academics.
           </p>
         </div>
 
-        {stats && (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-slate-800 bg-slate-900/50 px-4 py-3">
-              <p className="text-[11px] uppercase tracking-wide text-slate-500">
-                Classes
-              </p>
-              <p className="mt-1 text-lg font-semibold text-white">
-                {stats.totalClasses}
-              </p>
+        {loading ? (
+          <div className="h-[66px] w-full animate-pulse rounded-2xl border border-white/[0.08] bg-slate-900/50 lg:w-80" />
+        ) : stats ? (
+          <div className="grid grid-cols-2 divide-x divide-white/[0.07] overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-b from-slate-900/80 to-slate-950/90 shadow-[0_8px_24px_rgba(2,6,23,0.35),inset_0_1px_0_rgba(255,255,255,0.06)] sm:grid-cols-3">
+            <div className="flex items-center gap-3 px-4 py-3.5">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-500/10 ring-1 ring-inset ring-sky-400/20">
+                <School size={15} className="text-sky-400" />
+              </div>
+              <div>
+                <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+                  Classes
+                </p>
+                <p className="text-base font-bold tabular-nums text-white">
+                  {stats.totalClasses}
+                </p>
+              </div>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-900/50 px-4 py-3">
-              <p className="text-[11px] uppercase tracking-wide text-slate-500">
-                Subjects
-              </p>
-              <p className="mt-1 text-lg font-semibold text-white">
-                {stats.totalSubjects}
-              </p>
+            <div className="flex items-center gap-3 px-4 py-3.5">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 ring-1 ring-inset ring-blue-400/20">
+                <BookOpen size={15} className="text-blue-400" />
+              </div>
+              <div>
+                <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+                  Subjects
+                </p>
+                <p className="text-base font-bold tabular-nums text-white">
+                  {stats.totalSubjects}
+                </p>
+              </div>
             </div>
-            <div className="hidden rounded-xl border border-slate-800 bg-slate-900/50 px-4 py-3 sm:block">
-              <p className="text-[11px] uppercase tracking-wide text-slate-500">
-                Attendance
-              </p>
-              <p className="mt-1 text-lg font-semibold text-white">
-                {stats.attendanceRate}%
-              </p>
+            <div className="hidden items-center gap-3 px-4 py-3.5 sm:flex">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 ring-1 ring-inset ring-emerald-400/20">
+                <CalendarCheck2 size={15} className="text-emerald-400" />
+              </div>
+              <div>
+                <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+                  Attendance
+                </p>
+                <p className="text-base font-bold tabular-nums text-white">
+                  {stats.attendanceRate}%
+                </p>
+              </div>
             </div>
           </div>
-        )}
+        ) : null}
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
@@ -226,39 +322,73 @@ export default function DashboardCards() {
         ) : stats ? (
           kpiCards.map((card) => {
             const Icon = card.icon;
+            const progress = card.getProgress(stats);
 
             return (
               <Link key={card.title} href={card.href} className="group block">
-                <article className="relative overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-900/45 p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-slate-700 hover:shadow-[0_16px_40px_rgba(2,8,23,0.45)]">
+                <article
+                  className={`relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-b from-slate-900/85 via-slate-900/65 to-slate-950/95 p-5 sm:p-6 shadow-[0_10px_30px_rgba(2,6,23,0.45),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_rgba(2,6,23,0.65),inset_0_1px_0_rgba(255,255,255,0.1)] ${card.hoverBorder}`}
+                >
                   <div
-                    className={`absolute inset-x-0 top-0 h-px bg-gradient-to-r ${card.accent} opacity-70`}
+                    className={`pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent ${card.accentLine} to-transparent opacity-80`}
+                  />
+                  <div
+                    className={`pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full blur-2xl transition-opacity duration-300 opacity-30 group-hover:opacity-70 ${card.glowBg}`}
                   />
 
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-slate-400">
-                        {card.title}
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold tracking-tight text-slate-200">
+                          {card.title}
+                        </p>
+                        <p className="mt-0.5 text-xs text-slate-500">
+                          {card.subtitle}
+                        </p>
+                      </div>
+
+                      <div
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset transition-transform duration-300 group-hover:scale-105 ${card.iconBg} ${card.iconRing}`}
+                      >
+                        <Icon size={20} className={card.iconColor} />
+                      </div>
+                    </div>
+
+                    <div className="mt-5 flex items-baseline justify-between gap-2">
+                      <p className="text-3xl font-bold tabular-nums tracking-tight text-white">
+                        {card.isCurrency && (
+                          <span className="mr-1.5 text-base font-semibold text-slate-400">
+                            Rs.
+                          </span>
+                        )}
+                        {card.getRawValue(stats)}
                       </p>
-                      <p className="mt-2 text-3xl font-bold tabular-nums tracking-tight text-white">
-                        {card.getValue(stats)}
-                      </p>
-                      <p className="mt-2 text-xs text-slate-500">
+
+                      <span
+                        className={`inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${card.badgeClass}`}
+                      >
+                        {card.getBadge(stats)}
+                      </span>
+                    </div>
+
+                    <div className="mt-4 space-y-2">
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800/90">
+                        <div
+                          className={`h-full rounded-full transition-all duration-500 ${card.barColor}`}
+                          style={{ width: `${Math.max(progress, 4)}%` }}
+                        />
+                      </div>
+                      <p className="text-xs text-slate-400">
                         {card.getMeta(stats)}
                       </p>
                     </div>
-
-                    <div
-                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${card.iconBg}`}
-                    >
-                      <Icon size={22} className={card.iconColor} />
-                    </div>
                   </div>
 
-                  <div className="mt-5 flex items-center gap-1.5 text-xs font-medium text-slate-500 transition-colors group-hover:text-cyan-300">
-                    <span>Open {card.title.toLowerCase()}</span>
+                  <div className="mt-4 flex items-center justify-between border-t border-white/[0.06] pt-3.5 text-xs font-medium text-slate-400 transition-colors group-hover:text-white">
+                    <span>{card.cta}</span>
                     <ArrowUpRight
                       size={14}
-                      className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                      className="text-slate-500 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-cyan-300"
                     />
                   </div>
                 </article>
@@ -272,7 +402,7 @@ export default function DashboardCards() {
         )}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {modules.map((item) => {
           const Icon = item.icon;
 
@@ -280,19 +410,25 @@ export default function DashboardCards() {
             <Link
               key={item.title}
               href={item.href}
-              className="group flex items-center gap-3 rounded-2xl border border-slate-800/80 bg-slate-900/35 px-4 py-3 transition hover:border-slate-700 hover:bg-slate-900/60"
+              className={`group flex items-center gap-3 rounded-xl border border-white/[0.07] bg-gradient-to-b from-slate-900/70 to-slate-950/85 px-3.5 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-slate-900/90 hover:shadow-[0_10px_24px_rgba(2,6,23,0.45)] ${item.hoverBorder}`}
             >
               <div
-                className={`flex h-10 w-10 items-center justify-center rounded-xl ${item.bg}`}
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset transition-transform duration-200 group-hover:scale-105 ${item.bg} ${item.ring}`}
               >
                 <Icon size={18} className={item.color} />
               </div>
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-white">{item.title}</p>
-                <p className="truncate text-[11px] text-slate-500">
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold tracking-tight text-white">
+                  {item.title}
+                </p>
+                <p className="truncate text-[11px] text-slate-400">
                   {item.description}
                 </p>
               </div>
+              <ChevronRight
+                size={14}
+                className="shrink-0 text-slate-600 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-slate-300"
+              />
             </Link>
           );
         })}

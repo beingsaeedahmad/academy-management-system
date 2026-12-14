@@ -39,7 +39,6 @@ export default function AttendanceOverviewCards() {
 
     loadSummary();
   }, []);
-
   const cards = [
     {
       title: "Total Students",
@@ -51,8 +50,7 @@ export default function AttendanceOverviewCards() {
       bg: "bg-blue-500/10",
       border: "border-blue-500/20",
       accent: "from-blue-500 to-cyan-500",
-      glow:
-        "hover:shadow-[0_8px_32px_rgba(59,130,246,0.12)]",
+      glow: "hover:shadow-[0_8px_32px_rgba(59,130,246,0.12)]",
     },
     {
       title: "Present Today",
@@ -64,8 +62,7 @@ export default function AttendanceOverviewCards() {
       bg: "bg-emerald-500/10",
       border: "border-emerald-500/20",
       accent: "from-emerald-500 to-teal-500",
-      glow:
-        "hover:shadow-[0_8px_32px_rgba(16,185,129,0.12)]",
+      glow: "hover:shadow-[0_8px_32px_rgba(16,185,129,0.12)]",
     },
     {
       title: "Absent Today",
@@ -77,21 +74,19 @@ export default function AttendanceOverviewCards() {
       bg: "bg-red-500/10",
       border: "border-red-500/20",
       accent: "from-red-500 to-rose-500",
-      glow:
-        "hover:shadow-[0_8px_32px_rgba(239,68,68,0.12)]",
+      glow: "hover:shadow-[0_8px_32px_rgba(239,68,68,0.12)]",
     },
     {
-      title: "Late Students",
+      title: "Leave Students",
       value: summary.late,
-      subtitle: "Late attendance",
-      description: "Students arrived late",
+      subtitle: "Leave attendance",
+      description: "Students leave",
       icon: Clock,
       color: "text-amber-400",
       bg: "bg-amber-500/10",
       border: "border-amber-500/20",
       accent: "from-amber-500 to-orange-500",
-      glow:
-        "hover:shadow-[0_8px_32px_rgba(245,158,11,0.12)]",
+      glow: "hover:shadow-[0_8px_32px_rgba(245,158,11,0.12)]",
     },
   ];
 

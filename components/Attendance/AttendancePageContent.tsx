@@ -3,7 +3,6 @@
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-import AttendanceHeader from "./AttendanceHeader";
 import AttendanceToolbar from "./AttendanceToolbar";
 import AttendanceRegister from "./AttendanceRegister";
 import AttendanceLegend from "./AttendanceLegend";
@@ -21,7 +20,7 @@ export default function AttendancePageContent() {
   return (
     <div className="text-white">
       <div className="w-full space-y-6 px-4 py-6 lg:px-8">
-        <AttendanceHeader />
+        
 
         <AttendanceOverviewCards />
 
