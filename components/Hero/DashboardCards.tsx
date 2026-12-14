@@ -16,7 +16,6 @@ import {
   TrendingUp,
   School,
   AlertCircle,
-  ChevronRight,
 } from "lucide-react";
 
 type Stats = Awaited<ReturnType<typeof getDashboardStats>>;
@@ -259,12 +258,9 @@ export default function DashboardCards() {
             </span>
           </div>
           <h1 className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-            {greeting}, Administrator
+            {greeting}, Sir Saeed
           </h1>
-          <p className="mt-1.5 max-w-2xl text-sm text-slate-400">
-            Saeed Educational Academy — live operations for admissions,
-            attendance, fees, and academics.
-          </p>
+      
         </div>
 
         {loading ? (
@@ -402,7 +398,7 @@ export default function DashboardCards() {
         )}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {modules.map((item) => {
           const Icon = item.icon;
 
@@ -410,25 +406,31 @@ export default function DashboardCards() {
             <Link
               key={item.title}
               href={item.href}
-              className={`group flex items-center gap-3 rounded-xl border border-white/[0.07] bg-gradient-to-b from-slate-900/70 to-slate-950/85 px-3.5 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-slate-900/90 hover:shadow-[0_10px_24px_rgba(2,6,23,0.45)] ${item.hoverBorder}`}
+              className={`group relative flex flex-col justify-between gap-3 overflow-hidden rounded-2xl border border-white/[0.07] bg-gradient-to-b from-slate-900/75 to-slate-950/90 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-slate-900/95 hover:shadow-[0_12px_26px_rgba(2,6,23,0.5)] ${item.hoverBorder}`}
             >
-              <div
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset transition-transform duration-200 group-hover:scale-105 ${item.bg} ${item.ring}`}
-              >
-                <Icon size={18} className={item.color} />
+              <div className="flex items-center justify-between gap-2">
+                <div
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset transition-transform duration-200 group-hover:scale-105 ${item.bg} ${item.ring}`}
+                >
+                  <Icon size={17} className={item.color} />
+                </div>
+
+                <div className="flex h-6 w-6 items-center justify-center rounded-lg border border-white/[0.06] bg-slate-900/70 text-slate-500 transition-all duration-200 group-hover:border-white/[0.14] group-hover:text-cyan-300">
+                  <ArrowUpRight
+                    size={12}
+                    className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  />
+                </div>
               </div>
-              <div className="min-w-0 flex-1">
+
+              <div className="min-w-0">
                 <p className="text-sm font-semibold tracking-tight text-white">
                   {item.title}
                 </p>
-                <p className="truncate text-[11px] text-slate-400">
+                <p className="mt-0.5 truncate text-[11px] text-slate-400">
                   {item.description}
                 </p>
               </div>
-              <ChevronRight
-                size={14}
-                className="shrink-0 text-slate-600 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-slate-300"
-              />
             </Link>
           );
         })}

@@ -8,6 +8,124 @@ export type FeeWithStudent = Fee & {
   student: Student;
 };
 
+function isMonthOnOrAfterAdmission(
+  admissionDate: Date,
+  month: number,
+  year: number
+): boolean {
+  const adm = new Date(admissionDate);
+  const admYear = adm.getFullYear();
+  const admMonth = adm.getMonth() + 1;
+
+  return year > admYear || (year === admYear && month >= admMonth);
+}
+
+function computeFeeDueDate(
+  admissionDate: Date,
+  month: number,
+  year: number
+): Date {
+  const adm = new Date(admissionDate);
+  const admYear = adm.getFullYear();
+  const admMonth = adm.getMonth() + 1;
+
+  if (year === admYear && month === admMonth) {
+    const lastDayOfMonth = new Date(year, month, 0).getDate();
+    const dueDay = Math.min(Math.max(10, adm.getDate() + 7), lastDayOfMonth);
+    return new Date(year, month - 1, dueDay);
+  }
+
+  return new Date(year, month - 1, 10);
+}
+
+function resolveFeeStatus(
+  totalFee: number,
+  paidAmount: number,
+  dueDate: Date
+): "Paid" | "Pending" | "Overdue" {
+  if (paidAmount >= totalFee) {
+    return "Paid";
+  }
+
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+
+  const dueDay = new Date(dueDate);
+  dueDay.setHours(0, 0, 0, 0);
+
+  if (dueDay < startOfToday) {
+    return "Overdue";
+  }
+
+  return "Pending";
+}
+
+async function ensureEligibleMonthFees(month: number, year: number) {
+  const students = await prisma.student.findMany({
+    select: {
+      id: true,
+      monthlyFees: true,
+      admissionDate: true,
+    },
+  });
+
+  const existingFees: {
+    id: string;
+    studentId: string;
+    paidAmount: number;
+  }[] = await prisma.fee.findMany({
+    where: {
+      month,
+      year,
+    },
+    select: {
+      id: true,
+      studentId: true,
+      paidAmount: true,
+    },
+  });
+
+  const existingByStudent = new Map(
+    existingFees.map((f) => [f.studentId, f])
+  );
+
+  for (const student of students) {
+    const eligible = isMonthOnOrAfterAdmission(
+      student.admissionDate,
+      month,
+      year
+    );
+    const existing = existingByStudent.get(student.id);
+
+    if (!eligible) {
+      // Remove phantom unpaid fee records from months before student's admission
+      if (existing && existing.paidAmount === 0) {
+        await prisma.fee.delete({ where: { id: existing.id } });
+      }
+      continue;
+    }
+
+    if (!existing) {
+      const dueDate = computeFeeDueDate(student.admissionDate, month, year);
+      const status = resolveFeeStatus(student.monthlyFees, 0, dueDate);
+
+      await prisma.fee.create({
+        data: {
+          studentId: student.id,
+          month,
+          year,
+          totalFee: student.monthlyFees,
+          paidAmount: 0,
+          dueDate,
+          paymentDate: null,
+          remarks: null,
+          status,
+        },
+      });
+    }
+  }
+}
+
 // ================= GET FEES =================
 
 export async function getFees(
@@ -20,64 +138,20 @@ export async function getFees(
 
     const today = new Date();
 
-    const selectedMonth =
-      month ?? today.getMonth() + 1;
+    const selectedMonth = month ?? today.getMonth() + 1;
+    const selectedYear = year ?? today.getFullYear();
 
-    const selectedYear =
-      year ?? today.getFullYear();
+    await ensureEligibleMonthFees(selectedMonth, selectedYear);
 
-    // Get all students
-    const students = await prisma.student.findMany();
-
-    // Automatically create fee for selected month
-    for (const student of students) {
-      const exists = await prisma.fee.findUnique({
-        where: {
-          studentId_month_year: {
-            studentId: student.id,
-            month: selectedMonth,
-            year: selectedYear,
-          },
-        },
-      });
-
-      if (!exists) {
-        await prisma.fee.create({
-          data: {
-            studentId: student.id,
-
-            month: selectedMonth,
-            year: selectedYear,
-
-            totalFee: student.monthlyFees,
-            paidAmount: 0,
-
-            dueDate: new Date(
-              selectedYear,
-              selectedMonth - 1,
-              10
-            ),
-
-            paymentDate: null,
-            remarks: null,
-            status: "Pending",
-          },
-        });
-      }
-    }
-
-    // Get selected month's fees
-    const fees = await prisma.fee.findMany({
+    const fees: FeeWithStudent[] = await prisma.fee.findMany({
       where: {
         month: selectedMonth,
         year: selectedYear,
         ...(studentId ? { studentId } : {}),
       },
-
       include: {
         student: true,
       },
-
       orderBy: {
         student: {
           rollNumber: "asc",
@@ -85,31 +159,47 @@ export async function getFees(
       },
     });
 
-    // If specific student was requested
-    // and selected month has no record,
-    // return that student's fee history.
-    if (studentId && fees.length === 0) {
-      return prisma.fee.findMany({
+    const eligibleFees = fees
+      .filter((fee: FeeWithStudent) =>
+        isMonthOnOrAfterAdmission(
+          fee.student.admissionDate,
+          fee.month,
+          fee.year
+        )
+      )
+      .map((fee: FeeWithStudent) => ({
+        ...fee,
+        status: resolveFeeStatus(fee.totalFee, fee.paidAmount, fee.dueDate),
+      }));
+
+    // If specific student was requested and selected month has no record
+    // (e.g. viewing a month prior to their admission), return their valid fee history.
+    if (studentId && eligibleFees.length === 0) {
+      const history: FeeWithStudent[] = await prisma.fee.findMany({
         where: {
           studentId,
         },
-
         include: {
           student: true,
         },
-
-        orderBy: [
-          {
-            year: "desc",
-          },
-          {
-            month: "desc",
-          },
-        ],
+        orderBy: [{ year: "desc" }, { month: "desc" }],
       });
+
+      return history
+        .filter((fee: FeeWithStudent) =>
+          isMonthOnOrAfterAdmission(
+            fee.student.admissionDate,
+            fee.month,
+            fee.year
+          )
+        )
+        .map((fee: FeeWithStudent) => ({
+          ...fee,
+          status: resolveFeeStatus(fee.totalFee, fee.paidAmount, fee.dueDate),
+        }));
     }
 
-    return fees;
+    return eligibleFees;
   } catch (error) {
     console.error("GET FEES ERROR:", error);
     throw error;
@@ -118,73 +208,27 @@ export async function getFees(
 
 // ================= GET FEE STATS =================
 
-export async function getFeeStats() {
+export async function getFeeStats(month?: number, year?: number) {
   try {
     noStore();
 
     const today = new Date();
+    const currentMonth = month ?? today.getMonth() + 1;
+    const currentYear = year ?? today.getFullYear();
 
-    const currentMonth =
-      today.getMonth() + 1;
+    await ensureEligibleMonthFees(currentMonth, currentYear);
 
-    const currentYear =
-      today.getFullYear();
-
-    // Make sure every student has
-    // a fee record for the current month.
-    const students = await prisma.student.findMany({
-      select: {
-        id: true,
-        monthlyFees: true,
-      },
-    });
-
-    for (const student of students) {
-      const exists = await prisma.fee.findUnique({
-        where: {
-          studentId_month_year: {
-            studentId: student.id,
-            month: currentMonth,
-            year: currentYear,
-          },
-        },
-      });
-
-      if (!exists) {
-        await prisma.fee.create({
-          data: {
-            studentId: student.id,
-
-            month: currentMonth,
-            year: currentYear,
-
-            totalFee: student.monthlyFees,
-            paidAmount: 0,
-
-            dueDate: new Date(
-              currentYear,
-              currentMonth - 1,
-              10
-            ),
-
-            paymentDate: null,
-            remarks: null,
-            status: "Pending",
-          },
-        });
-      }
-    }
-
-    // Get current month's fees
     const fees = await prisma.fee.findMany({
       where: {
         month: currentMonth,
         year: currentYear,
       },
-
-      select: {
-        totalFee: true,
-        paidAmount: true,
+      include: {
+        student: {
+          select: {
+            admissionDate: true,
+          },
+        },
       },
     });
 
@@ -194,29 +238,26 @@ export async function getFeeStats() {
     let feeDefaulters = 0;
 
     for (const fee of fees) {
-      const totalFee = Number(
-        fee.totalFee ?? 0
-      );
+      if (
+        !isMonthOnOrAfterAdmission(
+          fee.student.admissionDate,
+          fee.month,
+          fee.year
+        )
+      ) {
+        continue;
+      }
 
-      const paidAmount = Number(
-        fee.paidAmount ?? 0
-      );
-
-      const pendingAmount = Math.max(
-        totalFee - paidAmount,
-        0
-      );
+      const totalFee = Number(fee.totalFee ?? 0);
+      const paidAmount = Number(fee.paidAmount ?? 0);
+      const pendingAmount = Math.max(totalFee - paidAmount, 0);
+      const status = resolveFeeStatus(totalFee, paidAmount, fee.dueDate);
 
       totalFees += totalFee;
-      paidFees += Math.min(
-        paidAmount,
-        totalFee
-      );
+      paidFees += Math.min(paidAmount, totalFee);
       pendingFees += pendingAmount;
 
-      // Student is a defaulter when
-      // current month's fee is not fully paid.
-      if (pendingAmount > 0) {
+      if (status === "Overdue") {
         feeDefaulters++;
       }
     }
@@ -237,75 +278,23 @@ export async function getFeeStats() {
 
 // ================= GENERATE MONTHLY FEES =================
 
-export async function generateMonthlyFees(
-  month: number,
-  year: number
-) {
+export async function generateMonthlyFees(month: number, year: number) {
   try {
     noStore();
-
-    const students =
-      await prisma.student.findMany();
-
-    for (const student of students) {
-      const exists =
-        await prisma.fee.findUnique({
-          where: {
-            studentId_month_year: {
-              studentId: student.id,
-              month,
-              year,
-            },
-          },
-        });
-
-      if (!exists) {
-        await prisma.fee.create({
-          data: {
-            studentId: student.id,
-
-            month,
-            year,
-
-            totalFee: student.monthlyFees,
-
-            paidAmount: 0,
-
-            dueDate: new Date(
-              year,
-              month - 1,
-              10
-            ),
-
-            paymentDate: null,
-
-            remarks: null,
-
-            status: "Pending",
-          },
-        });
-      }
-    }
+    await ensureEligibleMonthFees(month, year);
 
     return {
       success: true,
     };
   } catch (error) {
-    console.error(
-      "GENERATE MONTHLY FEES ERROR:",
-      error
-    );
-
+    console.error("GENERATE MONTHLY FEES ERROR:", error);
     throw error;
   }
 }
 
 // ================= CREATE FEE =================
 
-export async function createFee(
-  studentId: string,
-  amount: number
-) {
+export async function createFee(studentId: string, amount: number) {
   try {
     noStore();
 
@@ -314,25 +303,13 @@ export async function createFee(
     return await prisma.fee.create({
       data: {
         studentId,
-
         month: today.getMonth() + 1,
-
         year: today.getFullYear(),
-
         totalFee: amount,
-
         paidAmount: 0,
-
-        dueDate: new Date(
-          today.getFullYear(),
-          today.getMonth(),
-          10
-        ),
-
+        dueDate: new Date(today.getFullYear(), today.getMonth(), 10),
         paymentDate: null,
-
         remarks: null,
-
         status: "Pending",
       },
     });
@@ -344,72 +321,46 @@ export async function createFee(
 
 // ================= UPDATE PAYMENT =================
 
-export async function updateFeePayment(
-  id: string,
-  amount: number
-) {
+export async function updateFeePayment(id: string, amount: number) {
   try {
     noStore();
 
-    const fee =
-      await prisma.fee.findUnique({
-        where: {
-          id,
-        },
-      });
+    const fee = await prisma.fee.findUnique({
+      where: {
+        id,
+      },
+    });
 
     if (!fee) {
-      throw new Error(
-        "Fee record not found"
-      );
+      throw new Error("Fee record not found");
     }
 
-    // Prevent invalid negative payment
     if (amount < 0) {
-      throw new Error(
-        "Payment amount cannot be negative"
-      );
+      throw new Error("Payment amount cannot be negative");
     }
 
-    const paidAmount =
-      fee.paidAmount + amount;
-
-    const status =
-      paidAmount >= fee.totalFee
-        ? "Paid"
-        : "Pending";
+    const paidAmount = Math.min(fee.paidAmount + amount, fee.totalFee);
+    const status = resolveFeeStatus(fee.totalFee, paidAmount, fee.dueDate);
 
     return await prisma.fee.update({
       where: {
         id,
       },
-
       data: {
         paidAmount,
-
         status,
-
-        paymentDate:
-          status === "Paid"
-            ? new Date()
-            : null,
+        paymentDate: status === "Paid" ? new Date() : fee.paymentDate,
       },
     });
   } catch (error) {
-    console.error(
-      "UPDATE FEE PAYMENT ERROR:",
-      error
-    );
-
+    console.error("UPDATE FEE PAYMENT ERROR:", error);
     throw error;
   }
 }
 
 // ================= DELETE FEE =================
 
-export async function deleteFee(
-  id: string
-) {
+export async function deleteFee(id: string) {
   try {
     noStore();
 

@@ -42,8 +42,8 @@ export default function AttendanceRegister({
     changeMonth,
   } = useAttendanceGrid(sortedStudents);
 
-  const containerRef =
-    useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const lastMoveTimeRef = useRef<number>(0);
 
   useEffect(() => {
     async function loadStudents() {
@@ -81,20 +81,81 @@ export default function AttendanceRegister({
   });
 
   useEffect(() => {
-    const cell =
-      containerRef.current?.querySelector(
-        "[data-selected='true']"
-      ) as HTMLElement | null;
+    const container = containerRef.current;
+    if (!container) return;
+
+    const cell = container.querySelector(
+      "[data-selected='true']"
+    ) as HTMLElement | null;
 
     if (!cell) return;
 
-    cell.scrollIntoView({
-      block: "nearest",
-      inline: "nearest",
-      behavior: "smooth",
-    });
+    const now = performance.now();
+    const isRapidRepeat = now - lastMoveTimeRef.current < 110;
+    lastMoveTimeRef.current = now;
+    const scrollBehavior: ScrollBehavior = isRapidRepeat ? "auto" : "smooth";
 
-    cell.focus();
+    // 1. Keep the register container itself framed comfortably below the 72px sticky Navbar
+    const initialContainerRect = container.getBoundingClientRect();
+    const navbarHeight = 84;
+    if (initialContainerRect.top < navbarHeight) {
+      window.scrollBy({
+        top: initialContainerRect.top - navbarHeight,
+        behavior: scrollBehavior,
+      });
+    } else if (
+      initialContainerRect.top > window.innerHeight - 160 &&
+      initialContainerRect.bottom > window.innerHeight
+    ) {
+      window.scrollBy({
+        top: Math.min(
+          initialContainerRect.top - navbarHeight,
+          initialContainerRect.bottom - window.innerHeight + 24
+        ),
+        behavior: scrollBehavior,
+      });
+    }
+
+    // 2. Scroll inside the register so the focused cell and register move together
+    const containerRect = container.getBoundingClientRect();
+    const cellRect = cell.getBoundingClientRect();
+    const thead = container.querySelector("thead");
+    const headerHeight = thead ? thead.getBoundingClientRect().height : 34;
+
+    const stickyColsWidth = 72 + 80 + 144; // Roll No + Class + Student Name
+    const verticalBuffer = 48; // ~1.5 rows lead margin so register scrolls with focus
+    const horizontalBuffer = 24;
+
+    let deltaY = 0;
+    const safeTop = containerRect.top + headerHeight + verticalBuffer;
+    const safeBottom = containerRect.bottom - verticalBuffer;
+
+    if (cellRect.top < safeTop) {
+      deltaY = cellRect.top - safeTop;
+    } else if (cellRect.bottom > safeBottom) {
+      deltaY = cellRect.bottom - safeBottom;
+    }
+
+    let deltaX = 0;
+    const safeLeft = containerRect.left + stickyColsWidth + horizontalBuffer;
+    const safeRight = containerRect.right - horizontalBuffer;
+
+    if (cellRect.left < safeLeft) {
+      deltaX = cellRect.left - safeLeft;
+    } else if (cellRect.right > safeRight) {
+      deltaX = cellRect.right - safeRight;
+    }
+
+    if (deltaY !== 0 || deltaX !== 0) {
+      container.scrollBy({
+        top: deltaY,
+        left: deltaX,
+        behavior: scrollBehavior,
+      });
+    }
+
+    // Prevent browser default focus jump that ignores sticky headers
+    cell.focus({ preventScroll: true });
   }, [selectedCell]);
 
   return (
@@ -108,17 +169,18 @@ export default function AttendanceRegister({
         shadow-xl
       "
     >
- <div
-  ref={containerRef}
-  className="
-    w-full
-    overflow-x-auto
-    overflow-y-hidden
-    scrollbar-thin
-    scrollbar-thumb-slate-700
-    scrollbar-track-transparent
-  "
->
+  <div
+   ref={containerRef}
+   className="
+     max-h-[calc(100vh-145px)]
+     w-full
+     overflow-auto
+     rounded-xl
+     scrollbar-thin
+     scrollbar-thumb-slate-700
+     scrollbar-track-transparent
+   "
+ >
      <table
   className="
     w-full
@@ -137,13 +199,13 @@ export default function AttendanceRegister({
             <col className="w-16" />
           </colgroup>
 
-          <thead className="sticky top-0 z-40">
+          <thead className="sticky top-0 z-30">
             <tr>
               <th
                 className="
                   sticky
                   left-0
-                  z-50
+                  z-40
                   border
                   border-slate-700
                   bg-[#0F172A]
@@ -159,7 +221,7 @@ export default function AttendanceRegister({
                 className="
                   sticky
                   left-[72px]
-                  z-50
+                  z-40
                   border
                   border-slate-700
                   bg-[#0F172A]
@@ -176,7 +238,7 @@ export default function AttendanceRegister({
                 className="
                   sticky
                   left-[152px]
-                  z-50
+                  z-40
                   border
                   border-slate-700
                   bg-[#0F172A]

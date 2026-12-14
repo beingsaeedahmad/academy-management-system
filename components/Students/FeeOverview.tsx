@@ -24,6 +24,23 @@ export default function FeeOverview({
   paidAmount,
   balance,
 }: Props) {
+  const admissionDate = new Date(student.admissionDate);
+  const admYear = admissionDate.getFullYear();
+  const admMonth = admissionDate.getMonth() + 1;
+
+  const eligibleFees = (student.fees ?? []).filter(
+    (fee) =>
+      fee.year > admYear || (fee.year === admYear && fee.month >= admMonth)
+  );
+
+  const admissionDateLabel = Number.isNaN(admissionDate.getTime())
+    ? "N/A"
+    : admissionDate.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      });
+
   const percentage =
     totalFee === 0
       ? 0
@@ -33,11 +50,7 @@ export default function FeeOverview({
         );
 
   const formatCurrency = (amount: number) =>
-    new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-      maximumFractionDigits: 0,
-    }).format(amount);
+    `Rs. ${Math.round(amount).toLocaleString()}`;
 
   return (
     <section
@@ -82,8 +95,11 @@ export default function FeeOverview({
               Fee Overview
             </h2>
 
-            <p className="mt-0.5 text-xs text-slate-500">
-              Live payment information
+            <p className="mt-0.5 text-xs text-slate-400">
+              Admission Date:{" "}
+              <span className="font-medium text-cyan-300">
+                {admissionDateLabel}
+              </span>
             </p>
           </div>
         </div>
@@ -198,8 +214,17 @@ export default function FeeOverview({
         </div>
 
         <div className="space-y-3">
-          {student.fees?.length ? (
-            student.fees.slice(0, 5).map((fee) => (
+          {eligibleFees.length ? (
+            eligibleFees.slice(0, 5).map((fee) => {
+              const monthLabel = new Date(
+                fee.year,
+                fee.month - 1
+              ).toLocaleString("default", {
+                month: "short",
+                year: "numeric",
+              });
+
+              return (
               <div
                 key={fee.id}
                 className="
@@ -237,7 +262,7 @@ export default function FeeOverview({
 
                     <div className="min-w-0">
                       <h4 className="truncate text-sm font-semibold text-white">
-                        {fee.month} {fee.year}
+                        {monthLabel}
                       </h4>
 
                       <p className="mt-1 text-xs text-slate-500">
@@ -254,7 +279,8 @@ export default function FeeOverview({
                   <StatusBadge status={fee.status} />
                 </div>
               </div>
-            ))
+              );
+            })
           ) : (
             <div
               className="

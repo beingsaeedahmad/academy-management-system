@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Users,
   UserCheck,
@@ -11,12 +11,13 @@ import {
 } from "lucide-react";
 
 import { getStudentStats } from "@/actions/studentActions";
-
-type FilterType =
-  | "all"
-  | "active"
-  | "new"
-  | "defaulters";
+import { Student } from "@/types";
+import {
+  isActiveStudent,
+  isFeeDefaulter,
+  isNewAdmission,
+  StudentFilterType,
+} from "./studentFilters";
 
 interface StudentStats {
   totalStudents: number;
@@ -29,28 +30,35 @@ interface CardItem {
   title: string;
   value: number;
   subtitle: string;
-  description: string;
+  meta: string;
+  badge: string;
+  progress: number;
   icon: LucideIcon;
-  filterValue: FilterType;
-  color: string;
-  bg: string;
-  border: string;
-  accent: string;
-  glow: string;
+  filterValue: StudentFilterType;
+  iconColor: string;
+  iconBg: string;
+  iconRing: string;
+  accentLine: string;
+  glowBg: string;
+  barColor: string;
+  badgeClass: string;
+  activeBorder: string;
 }
 
 interface Props {
-  filter: FilterType;
-  setFilter: React.Dispatch<
-    React.SetStateAction<FilterType>
-  >;
+  students?: Student[];
+  loading?: boolean;
+  filter: StudentFilterType;
+  setFilter: React.Dispatch<React.SetStateAction<StudentFilterType>>;
 }
 
 export default function StudentCard({
+  students,
+  loading = false,
   filter,
   setFilter,
 }: Props) {
-  const [stats, setStats] = useState<StudentStats>({
+  const [fallbackStats, setFallbackStats] = useState<StudentStats>({
     totalStudents: 0,
     activeStudents: 0,
     newAdmissions: 0,
@@ -58,89 +66,149 @@ export default function StudentCard({
   });
 
   useEffect(() => {
-    async function loadStats() {
-      try {
-        const data = await getStudentStats();
-        setStats(data);
-      } catch (error) {
-        console.error(
-          "LOAD STUDENT STATS ERROR:",
-          error
-        );
-      }
-    }
+    if (students !== undefined) return;
+    let active = true;
 
-    loadStats();
-  }, []);
+    getStudentStats()
+      .then((data) => {
+        if (active) setFallbackStats(data);
+      })
+      .catch((error) => {
+        console.error("LOAD STUDENT STATS ERROR:", error);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [students]);
+
+  const stats: StudentStats = useMemo(() => {
+    if (!students) return fallbackStats;
+
+    return {
+      totalStudents: students.length,
+      activeStudents: students.filter(isActiveStudent).length,
+      newAdmissions: students.filter(isNewAdmission).length,
+      feeDefaulters: students.filter(isFeeDefaulter).length,
+    };
+  }, [students, fallbackStats]);
+
+  const activePct =
+    stats.totalStudents > 0
+      ? Math.round((stats.activeStudents / stats.totalStudents) * 100)
+      : 0;
+  const newPct =
+    stats.totalStudents > 0
+      ? Math.round((stats.newAdmissions / stats.totalStudents) * 100)
+      : 0;
+  const defaulterPct =
+    stats.totalStudents > 0
+      ? Math.round((stats.feeDefaulters / stats.totalStudents) * 100)
+      : 0;
 
   const cards: CardItem[] = [
     {
       title: "Total Students",
       value: stats.totalStudents,
-      subtitle: "Registered students",
-      description: "Total enrolled",
+      subtitle: "Registered academy roster",
+      meta: "Show all enrolled students",
+      badge: `${stats.totalStudents} total`,
+      progress: stats.totalStudents > 0 ? 100 : 0,
       icon: Users,
       filterValue: "all",
-      color: "text-blue-400",
-      bg: "bg-blue-500/10",
-      border: "border-blue-500/20",
-      accent: "from-blue-500 to-cyan-500",
-      glow:
-        "hover:shadow-[0_8px_32px_rgba(59,130,246,0.12)]",
+      iconColor: "text-blue-400",
+      iconBg: "bg-blue-500/12",
+      iconRing: "ring-blue-400/20",
+      accentLine: "via-blue-400/70",
+      glowBg: "bg-blue-500/15",
+      barColor: "bg-gradient-to-r from-blue-500 to-cyan-400",
+      badgeClass: "border-blue-500/20 bg-blue-500/10 text-blue-300",
+      activeBorder:
+        "border-blue-400/50 ring-2 ring-blue-500/25 shadow-[0_14px_36px_rgba(37,99,235,0.18)]",
     },
-
     {
       title: "Active Students",
       value: stats.activeStudents,
-      subtitle: "Currently active",
-      description: "Active enrollment",
+      subtitle: "Currently active status",
+      meta: "Click to filter active students",
+      badge: `${activePct}% active`,
+      progress: activePct,
       icon: UserCheck,
       filterValue: "active",
-      color: "text-emerald-400",
-      bg: "bg-emerald-500/10",
-      border: "border-emerald-500/20",
-      accent: "from-emerald-500 to-teal-500",
-      glow:
-        "hover:shadow-[0_8px_32px_rgba(16,185,129,0.12)]",
+      iconColor: "text-emerald-400",
+      iconBg: "bg-emerald-500/12",
+      iconRing: "ring-emerald-400/20",
+      accentLine: "via-emerald-400/70",
+      glowBg: "bg-emerald-500/15",
+      barColor: "bg-gradient-to-r from-emerald-500 to-teal-400",
+      badgeClass: "border-emerald-500/20 bg-emerald-500/10 text-emerald-300",
+      activeBorder:
+        "border-emerald-400/50 ring-2 ring-emerald-500/25 shadow-[0_14px_36px_rgba(16,185,129,0.18)]",
     },
-
     {
       title: "New Admissions",
       value: stats.newAdmissions,
-      subtitle: "Recent admissions",
-      description: "Newly enrolled",
+      subtitle: "Admitted this month",
+      meta: "Click to view new admissions",
+      badge: `${newPct}% of roster`,
+      progress: newPct,
       icon: UserPlus,
       filterValue: "new",
-      color: "text-violet-400",
-      bg: "bg-violet-500/10",
-      border: "border-violet-500/20",
-      accent: "from-violet-500 to-purple-500",
-      glow:
-        "hover:shadow-[0_8px_32px_rgba(139,92,246,0.12)]",
+      iconColor: "text-violet-400",
+      iconBg: "bg-violet-500/12",
+      iconRing: "ring-violet-400/20",
+      accentLine: "via-violet-400/70",
+      glowBg: "bg-violet-500/15",
+      barColor: "bg-gradient-to-r from-violet-500 to-purple-400",
+      badgeClass: "border-violet-500/20 bg-violet-500/10 text-violet-300",
+      activeBorder:
+        "border-violet-400/50 ring-2 ring-violet-500/25 shadow-[0_14px_36px_rgba(139,92,246,0.18)]",
     },
-
     {
       title: "Fee Defaulters",
       value: stats.feeDefaulters,
-      subtitle: "Students with pending fees",
-      description: "Payment attention",
+      subtitle: "Overdue fee balance",
+      meta: "Click to view defaulter students",
+      badge:
+        stats.feeDefaulters > 0
+          ? `${defaulterPct}% overdue`
+          : "All clear",
+      progress: defaulterPct,
       icon: Wallet,
       filterValue: "defaulters",
-      color: "text-orange-400",
-      bg: "bg-orange-500/10",
-      border: "border-orange-500/20",
-      accent: "from-orange-500 to-amber-500",
-      glow:
-        "hover:shadow-[0_8px_32px_rgba(249,115,22,0.12)]",
+      iconColor: "text-amber-400",
+      iconBg: "bg-amber-500/12",
+      iconRing: "ring-amber-400/20",
+      accentLine: "via-amber-400/70",
+      glowBg: "bg-amber-500/15",
+      barColor: "bg-gradient-to-r from-amber-500 to-rose-500",
+      badgeClass:
+        stats.feeDefaulters > 0
+          ? "border-rose-500/25 bg-rose-500/10 text-rose-300"
+          : "border-emerald-500/20 bg-emerald-500/10 text-emerald-300",
+      activeBorder:
+        "border-amber-400/50 ring-2 ring-amber-500/25 shadow-[0_14px_36px_rgba(245,158,11,0.18)]",
     },
   ];
+
+  if (loading) {
+    return (
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div
+            key={i}
+            className="h-44 animate-pulse rounded-2xl border border-white/[0.08] bg-slate-900/60 p-6"
+          />
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
       {cards.map((card) => {
         const Icon = card.icon;
-        const active =
-          filter === card.filterValue;
+        const active = filter === card.filterValue;
 
         return (
           <button
@@ -148,154 +216,83 @@ export default function StudentCard({
             type="button"
             onClick={() =>
               setFilter(
-                active
+                card.filterValue === "all"
+                  ? "all"
+                  : active
                   ? "all"
                   : card.filterValue
               )
             }
             className={`
-              group
-              relative
-              overflow-hidden
-              rounded-2xl
-              border
-              ${card.border}
-              bg-[#071121]
-              p-6
-              text-left
-              transition-all
-              duration-300
-              hover:-translate-y-1
-              hover:border-slate-700/80
-              ${card.glow}
+              group relative flex flex-col justify-between overflow-hidden rounded-2xl border p-5 sm:p-6 text-left
+              bg-gradient-to-b from-slate-900/85 via-slate-900/65 to-slate-950/95
+              shadow-[0_10px_30px_rgba(2,6,23,0.45),inset_0_1px_0_rgba(255,255,255,0.06)]
+              backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5
               ${
                 active
-                  ? "ring-1 ring-blue-500/50"
-                  : ""
+                  ? card.activeBorder
+                  : "border-white/[0.08] hover:border-white/[0.16]"
               }
             `}
           >
-            {/* Top Accent */}
             <div
-              className={`
-                absolute
-                inset-x-0
-                top-0
-                h-px
-                bg-gradient-to-r
-                ${card.accent}
-                opacity-80
-              `}
+              className={`pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent ${card.accentLine} to-transparent opacity-80`}
+            />
+            <div
+              className={`pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full blur-2xl transition-opacity duration-300 ${
+                active ? "opacity-75" : "opacity-25 group-hover:opacity-65"
+              } ${card.glowBg}`}
             />
 
-            {/* Ambient Glow */}
-            <div
-              className={`
-                pointer-events-none
-                absolute
-                -right-12
-                -top-12
-                h-32
-                w-32
-                rounded-full
-                bg-gradient-to-br
-                ${card.accent}
-                opacity-[0.035]
-                blur-3xl
-                transition-all
-                duration-500
-                group-hover:opacity-[0.10]
-              `}
-            />
-
-            <div className="relative">
-              {/* Header */}
-              <div className="flex items-start justify-between gap-4">
+            <div className="w-full">
+              <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-xs font-medium text-slate-500">
+                  <p className="text-sm font-semibold tracking-tight text-slate-200">
                     {card.title}
                   </p>
-
-                  <p className="mt-2 truncate text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                    {card.value.toLocaleString()}
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    {card.subtitle}
                   </p>
                 </div>
 
-                {/* Icon */}
                 <div
-                  className={`
-                    relative
-                    flex
-                    h-12
-                    w-12
-                    shrink-0
-                    items-center
-                    justify-center
-                    rounded-xl
-                    border
-                    border-white/[0.04]
-                    ${card.bg}
-                    transition-all
-                    duration-300
-                    group-hover:scale-105
-                  `}
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset transition-transform duration-300 group-hover:scale-105 ${card.iconBg} ${card.iconRing}`}
                 >
-                  <div
-                    className={`
-                      pointer-events-none
-                      absolute
-                      inset-0
-                      rounded-xl
-                      bg-gradient-to-br
-                      ${card.accent}
-                      opacity-0
-                      blur-md
-                      transition-opacity
-                      duration-300
-                      group-hover:opacity-20
-                    `}
-                  />
-
-                  <Icon
-                    size={21}
-                    className={`relative z-10 ${card.color}`}
-                    strokeWidth={1.8}
-                  />
+                  <Icon size={20} className={card.iconColor} />
                 </div>
               </div>
 
-              {/* Supporting Content */}
-              <div className="mt-3">
-                <p className="text-[11px] text-slate-500">
-                  {card.subtitle}
+              <div className="mt-5 flex items-baseline justify-between gap-2">
+                <p className="text-3xl font-bold tabular-nums tracking-tight text-white">
+                  {card.value.toLocaleString()}
                 </p>
-
-                <p className="mt-2 text-[11px] text-slate-400">
-                  {card.description}
-                </p>
-              </div>
-
-              {/* Footer */}
-              <div className="mt-5 flex items-center justify-between">
-                <span className="text-[10px] text-slate-500">
-                  View details
-                </span>
 
                 <span
-                  className={`
-                    flex
-                    items-center
-                    gap-1
-                    text-[10px]
-                    font-medium
-                    ${card.color}
-                    transition-transform
-                    duration-300
-                    group-hover:translate-x-0.5
-                  `}
+                  className={`inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${card.badgeClass}`}
                 >
-                  <ArrowUpRight size={13} />
+                  {card.badge}
                 </span>
+              </div>
+
+              <div className="mt-4 space-y-2">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800/90">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${card.barColor}`}
+                    style={{ width: `${Math.max(card.progress, 4)}%` }}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between border-t border-white/[0.06] pt-3 text-xs">
+                  <span className="text-slate-400">{card.meta}</span>
+                  {active ? (
+                    <span className="font-semibold text-cyan-300">Active</span>
+                  ) : (
+                    <ArrowUpRight
+                      size={14}
+                      className="text-slate-500 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-cyan-300"
+                    />
+                  )}
+                </div>
               </div>
             </div>
           </button>

@@ -50,7 +50,22 @@ export default function useKeyboardNavigation({
 }: Props) {
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      if (
+        tag === "input" ||
+        tag === "textarea" ||
+        tag === "select" ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
+
+      if (totalRows === 0 || dates.length === 0) return;
+
       const { row, column } = selectedCell;
+      const currentCol = dates[column];
+      const currentStudentId = studentIds[row];
 
       switch (e.key) {
         /* ================= Arrow Right ================= */
@@ -103,12 +118,8 @@ export default function useKeyboardNavigation({
         case "P":
           e.preventDefault();
 
-          if (!dates[column].isSunday) {
-            setAttendance(
-              studentIds[row],
-              dates[column].date,
-              "P"
-            );
+          if (currentCol && currentStudentId && !currentCol.isSunday) {
+            setAttendance(currentStudentId, currentCol.date, "P");
           }
 
           break;
@@ -119,12 +130,8 @@ export default function useKeyboardNavigation({
         case "A":
           e.preventDefault();
 
-          if (!dates[column].isSunday) {
-            setAttendance(
-              studentIds[row],
-              dates[column].date,
-              "A"
-            );
+          if (currentCol && currentStudentId && !currentCol.isSunday) {
+            setAttendance(currentStudentId, currentCol.date, "A");
           }
 
           break;
@@ -135,12 +142,8 @@ export default function useKeyboardNavigation({
         case "L":
           e.preventDefault();
 
-          if (!dates[column].isSunday) {
-            setAttendance(
-              studentIds[row],
-              dates[column].date,
-              "L"
-            );
+          if (currentCol && currentStudentId && !currentCol.isSunday) {
+            setAttendance(currentStudentId, currentCol.date, "L");
           }
 
           break;
@@ -151,12 +154,8 @@ export default function useKeyboardNavigation({
         case "H":
           e.preventDefault();
 
-          if (!dates[column].isSunday) {
-            setAttendance(
-              studentIds[row],
-              dates[column].date,
-              "H"
-            );
+          if (currentCol && currentStudentId && !currentCol.isSunday) {
+            setAttendance(currentStudentId, currentCol.date, "H");
           }
 
           break;
@@ -169,21 +168,15 @@ export default function useKeyboardNavigation({
         case " ":
           e.preventDefault();
 
-          if (!dates[column].isSunday) {
-            const studentId = studentIds[row];
+          if (currentCol && currentStudentId && !currentCol.isSunday) {
             const currentStatus =
-              grid?.[studentId]?.[dates[column].date] ?? "";
+              grid?.[currentStudentId]?.[currentCol.date] ?? "";
             const nextIndex =
               (ATTENDANCE_SPACE_CYCLE.indexOf(currentStatus) + 1) %
               ATTENDANCE_SPACE_CYCLE.length;
-            const nextStatus =
-              ATTENDANCE_SPACE_CYCLE[nextIndex];
+            const nextStatus = ATTENDANCE_SPACE_CYCLE[nextIndex];
 
-            setAttendance(
-              studentId,
-              dates[column].date,
-              nextStatus
-            );
+            setAttendance(currentStudentId, currentCol.date, nextStatus);
           }
 
           break;
@@ -193,12 +186,30 @@ export default function useKeyboardNavigation({
         case "Tab":
           e.preventDefault();
 
-          if (column < dates.length - 1) {
+          if (e.shiftKey) {
+            if (column > 0) {
+              moveSelection(row, column - 1);
+            } else if (row > 0) {
+              moveSelection(row - 1, dates.length - 1);
+            }
+          } else if (column < dates.length - 1) {
             moveSelection(row, column + 1);
           } else if (row < totalRows - 1) {
             moveSelection(row + 1, 0);
           }
 
+          break;
+
+        /* ================= PageUp / PageDown ================= */
+
+        case "PageUp":
+          e.preventDefault();
+          moveSelection(Math.max(0, row - 8), column);
+          break;
+
+        case "PageDown":
+          e.preventDefault();
+          moveSelection(Math.min(totalRows - 1, row + 8), column);
           break;
 
         /* ================= Enter ================= */

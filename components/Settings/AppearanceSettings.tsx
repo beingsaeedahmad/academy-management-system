@@ -270,33 +270,110 @@ export default function AppearanceSettings({
             </p>
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-white/10 bg-[#020617]">
-            <div className="flex items-center gap-2 border-b border-white/5 px-4 py-3">
-              <div className="h-2 w-2 rounded-full bg-blue-500" />
-              <div className="h-2 w-2 rounded-full bg-slate-700" />
-              <div className="h-2 w-2 rounded-full bg-slate-700" />
+          <div
+            className={`overflow-hidden rounded-xl border transition-colors ${
+              settings.theme === "light"
+                ? "border-slate-300 bg-slate-100"
+                : "border-white/10 bg-[#020617]"
+            }`}
+          >
+            <div
+              className={`flex items-center justify-between border-b px-4 py-3 ${
+                settings.theme === "light"
+                  ? "border-slate-200"
+                  : "border-white/5"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <div
+                  className={`h-2.5 w-2.5 rounded-full ${
+                    settings.accentColor === "violet"
+                      ? "bg-violet-500"
+                      : settings.accentColor === "emerald"
+                      ? "bg-emerald-500"
+                      : settings.accentColor === "amber"
+                      ? "bg-amber-500"
+                      : settings.accentColor === "rose"
+                      ? "bg-rose-500"
+                      : "bg-blue-500"
+                  }`}
+                />
+                <div className="h-2 w-2 rounded-full bg-slate-600" />
+                <div className="h-2 w-2 rounded-full bg-slate-600" />
+                <div
+                  className={`ml-3 h-2 w-32 rounded-full ${
+                    settings.theme === "light" ? "bg-slate-300" : "bg-white/10"
+                  }`}
+                />
+              </div>
 
-              <div className="ml-3 h-2 w-32 rounded-full bg-white/5" />
+              <span className="text-[10px] font-medium capitalize text-slate-400">
+                {settings.theme} · {settings.accentColor} · {settings.sidebarDensity}
+              </span>
             </div>
 
             <div className="flex min-h-[150px]">
-              <div className="w-24 border-r border-white/5 p-3">
-                <div className="h-3 w-12 rounded bg-blue-500/20" />
+              <div
+                className={`w-28 border-r p-3 ${
+                  settings.theme === "light"
+                    ? "border-slate-200 bg-white"
+                    : "border-white/5"
+                }`}
+              >
+                <div
+                  className={`h-3 w-14 rounded ${
+                    settings.accentColor === "violet"
+                      ? "bg-violet-500/30"
+                      : settings.accentColor === "emerald"
+                      ? "bg-emerald-500/30"
+                      : settings.accentColor === "amber"
+                      ? "bg-amber-500/30"
+                      : settings.accentColor === "rose"
+                      ? "bg-rose-500/30"
+                      : "bg-blue-500/30"
+                  }`}
+                />
 
-                <div className="mt-5 space-y-3">
-                  <div className="h-2 w-16 rounded bg-white/5" />
-                  <div className="h-2 w-12 rounded bg-white/5" />
-                  <div className="h-2 w-14 rounded bg-white/5" />
+                <div
+                  className={`mt-4 ${
+                    settings.sidebarDensity === "compact"
+                      ? "space-y-2"
+                      : settings.sidebarDensity === "spacious"
+                      ? "space-y-4"
+                      : "space-y-3"
+                  }`}
+                >
+                  <div className="h-2 w-16 rounded bg-slate-500/30" />
+                  <div className="h-2 w-12 rounded bg-slate-500/20" />
+                  <div className="h-2 w-14 rounded bg-slate-500/20" />
                 </div>
               </div>
 
               <div className="flex-1 p-4">
-                <div className="h-3 w-28 rounded bg-white/10" />
+                <div className="h-3 w-28 rounded bg-slate-500/25" />
 
                 <div className="mt-5 grid grid-cols-3 gap-3">
-                  <div className="h-16 rounded-lg border border-white/5 bg-white/[0.02]" />
-                  <div className="h-16 rounded-lg border border-white/5 bg-white/[0.02]" />
-                  <div className="h-16 rounded-lg border border-white/5 bg-white/[0.02]" />
+                  <div
+                    className={`h-16 rounded-lg border ${
+                      settings.theme === "light"
+                        ? "border-slate-200 bg-white"
+                        : "border-white/5 bg-white/[0.02]"
+                    }`}
+                  />
+                  <div
+                    className={`h-16 rounded-lg border ${
+                      settings.theme === "light"
+                        ? "border-slate-200 bg-white"
+                        : "border-white/5 bg-white/[0.02]"
+                    }`}
+                  />
+                  <div
+                    className={`h-16 rounded-lg border ${
+                      settings.theme === "light"
+                        ? "border-slate-200 bg-white"
+                        : "border-white/5 bg-white/[0.02]"
+                    }`}
+                  />
                 </div>
               </div>
             </div>

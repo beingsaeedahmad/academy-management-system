@@ -13,6 +13,22 @@ interface CreateStudentData {
   address?: string;
   monthlyFees: number;
   photo?: string;
+  admissionDate?: string | Date;
+}
+
+function parseAdmissionDate(value?: string | Date): Date {
+  if (!value) return new Date();
+  if (value instanceof Date) return value;
+
+  // Handle YYYY-MM-DD date input safely in local time so month never shifts
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+  if (match) {
+    const [, y, m, d] = match;
+    return new Date(Number(y), Number(m) - 1, Number(d));
+  }
+
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? new Date() : parsed;
 }
 
 // ================= CREATE STUDENT =================
@@ -43,6 +59,8 @@ export async function createStudent(data: CreateStudentData) {
       rollNumber = `R-${String(nextNumber).padStart(4, "0")}`;
     }
 
+    const admissionDate = parseAdmissionDate(data.admissionDate);
+
     // Create Student
     const student = await prisma.student.create({
       data: {
@@ -56,22 +74,34 @@ export async function createStudent(data: CreateStudentData) {
         address: data.address ?? null,
         monthlyFees: data.monthlyFees,
         photo: data.photo ?? null,
-        admissionDate: new Date(),
+        admissionDate,
       },
     });
 
-    // Automatically create current month's fee
-    const today = new Date();
+    // Automatically create admission month's fee
+    const admMonth = admissionDate.getMonth() + 1;
+    const admYear = admissionDate.getFullYear();
+    const lastDayOfMonth = new Date(admYear, admMonth, 0).getDate();
+    const dueDay = Math.min(
+      Math.max(10, admissionDate.getDate() + 7),
+      lastDayOfMonth
+    );
+    const dueDate = new Date(admYear, admMonth - 1, dueDay);
+
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    const dueDayStart = new Date(dueDate);
+    dueDayStart.setHours(0, 0, 0, 0);
 
     await prisma.fee.create({
       data: {
         studentId: student.id,
-        month: today.getMonth() + 1,
-        year: today.getFullYear(),
+        month: admMonth,
+        year: admYear,
         totalFee: student.monthlyFees,
         paidAmount: 0,
-        dueDate: today,
-        status: "Pending",
+        dueDate,
+        status: dueDayStart < startOfToday ? "Overdue" : "Pending",
       },
     });
 
@@ -293,8 +323,7 @@ export async function getStudentStats() {
       totalStudents,
       activeStudents,
       newAdmissions,
-      feeStats,
-      feeDefaulters,
+      currentMonthFees,
     ] = await Promise.all([
       // ================= TOTAL STUDENTS =================
 
@@ -312,7 +341,7 @@ export async function getStudentStats() {
 
       prisma.student.count({
         where: {
-          createdAt: {
+          admissionDate: {
             gte: firstDay,
             lt: nextMonth,
           },
@@ -321,25 +350,16 @@ export async function getStudentStats() {
 
       // ================= CURRENT MONTH FEES =================
 
-      prisma.fee.aggregate({
+      prisma.fee.findMany({
         where: {
           month: currentMonth,
           year: currentYear,
         },
-        _sum: {
-          totalFee: true,
-          paidAmount: true,
-        },
-      }),
-
-      // ================= FEE DEFAULTERS =================
-
-      prisma.fee.count({
-        where: {
-          month: currentMonth,
-          year: currentYear,
-          status: {
-            in: ["Pending", "Overdue"],
+        include: {
+          student: {
+            select: {
+              admissionDate: true,
+            },
           },
         },
       }),
@@ -347,18 +367,38 @@ export async function getStudentStats() {
 
     // ================= FEE CALCULATIONS =================
 
-    const totalFees = Number(
-      feeStats._sum.totalFee ?? 0
-    );
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
 
-    const paidFees = Number(
-      feeStats._sum.paidAmount ?? 0
-    );
+    let totalFees = 0;
+    let paidFees = 0;
+    let feeDefaulters = 0;
 
-    const pendingFees = Math.max(
-      totalFees - paidFees,
-      0
-    );
+    for (const fee of currentMonthFees) {
+      const adm = new Date(fee.student.admissionDate);
+      const admYear = adm.getFullYear();
+      const admMonth = adm.getMonth() + 1;
+      const eligible =
+        currentYear > admYear ||
+        (currentYear === admYear && currentMonth >= admMonth);
+
+      if (!eligible) continue;
+
+      const feeTotal = Number(fee.totalFee ?? 0);
+      const feePaid = Number(fee.paidAmount ?? 0);
+
+      totalFees += feeTotal;
+      paidFees += Math.min(feePaid, feeTotal);
+
+      const dueDay = new Date(fee.dueDate);
+      dueDay.setHours(0, 0, 0, 0);
+
+      if (feeTotal - feePaid > 0 && dueDay < startOfToday) {
+        feeDefaulters++;
+      }
+    }
+
+    const pendingFees = Math.max(totalFees - paidFees, 0);
 
     // ================= RETURN =================
 

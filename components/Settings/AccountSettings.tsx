@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import {
   AtSign,
   Camera,
@@ -7,6 +8,7 @@ import {
   Mail,
   Phone,
   Save,
+  Trash2,
   UserCircle,
 } from "lucide-react";
 
@@ -36,6 +38,22 @@ export default function AccountSettings({
     settings.firstName,
     settings.lastName
   );
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleAvatarChange = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (typeof reader.result === "string") {
+        onChange("avatar", reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
 
   return (
     <SettingsSection
@@ -65,17 +83,47 @@ export default function AccountSettings({
           <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
             {/* Avatar */}
             <div className="relative shrink-0">
-              <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-blue-500/30 bg-blue-600/10 text-2xl font-bold text-blue-400 shadow-[0_0_30px_rgba(37,99,235,0.1)]">
-                {initials}
-              </div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleAvatarChange}
+                className="hidden"
+              />
+
+              {settings.avatar ? (
+                <img
+                  src={settings.avatar}
+                  alt="Administrator avatar"
+                  className="h-20 w-20 rounded-2xl border border-blue-500/30 object-cover shadow-[0_0_30px_rgba(37,99,235,0.15)]"
+                />
+              ) : (
+                <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-blue-500/30 bg-blue-600/10 text-2xl font-bold text-blue-400 shadow-[0_0_30px_rgba(37,99,235,0.1)]">
+                  {initials}
+                </div>
+              )}
 
               <button
                 type="button"
+                onClick={() => fileInputRef.current?.click()}
                 aria-label="Change profile photo"
+                title="Upload profile photo"
                 className="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-lg border border-slate-900 bg-blue-600 text-white shadow-lg transition hover:bg-blue-500"
               >
                 <Camera className="h-3.5 w-3.5" />
               </button>
+
+              {settings.avatar && (
+                <button
+                  type="button"
+                  onClick={() => onChange("avatar", "")}
+                  aria-label="Remove profile photo"
+                  title="Remove profile photo"
+                  className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border border-slate-900 bg-rose-600 text-white shadow transition hover:bg-rose-500"
+                >
+                  <Trash2 className="h-3 w-3" />
+                </button>
+              )}
             </div>
 
             {/* Profile Info */}

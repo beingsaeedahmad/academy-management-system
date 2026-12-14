@@ -1,11 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import {
   Save,
   ShieldCheck,
   Smartphone,
   Clock3,
   LockKeyhole,
+  KeyRound,
+  Eye,
+  EyeOff,
+  CheckCircle2,
+  AlertCircle,
 } from "lucide-react";
 
 import SettingsSection from "./SettingsSection";
@@ -78,6 +84,43 @@ export default function SecuritySettings({
 
   const hasSessionTimeout =
     settings.sessionTimeout !== "Never";
+
+  const [showPasswords, setShowPasswords] = useState(false);
+  const [passwordStatus, setPasswordStatus] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
+
+  const handleUpdatePassword = () => {
+    const pw = settings.newPassword.trim();
+    const confirm = settings.confirmPassword.trim();
+
+    if (pw.length < 6) {
+      setPasswordStatus({
+        type: "error",
+        text: "Password must be at least 6 characters long.",
+      });
+      return;
+    }
+
+    if (pw !== confirm) {
+      setPasswordStatus({
+        type: "error",
+        text: "New password and confirmation do not match.",
+      });
+      return;
+    }
+
+    if (onSave) {
+      onSave();
+    }
+    onChange("newPassword", "");
+    onChange("confirmPassword", "");
+    setPasswordStatus({
+      type: "success",
+      text: "Administrator password updated and saved.",
+    });
+  };
 
   return (
     <SettingsSection
@@ -522,6 +565,100 @@ export default function SecuritySettings({
                 settings.twoFactorEnabled
               }
             />
+          </div>
+        </div>
+
+        {/* ---------------------------------------------------------------- */}
+        {/* Change Password                                                  */}
+        {/* ---------------------------------------------------------------- */}
+
+        <div className="rounded-xl border border-white/10 bg-slate-950/40 p-5">
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-400">
+                <KeyRound className="h-5 w-5" />
+              </div>
+
+              <div>
+                <h3 className="text-sm font-semibold text-white">
+                  Update Password
+                </h3>
+                <p className="mt-1 text-xs text-slate-500">
+                  Change your administrator access password.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowPasswords((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-slate-900/80 px-3 py-1.5 text-xs text-slate-300 transition hover:text-white"
+            >
+              {showPasswords ? <EyeOff size={14} /> : <Eye size={14} />}
+              {showPasswords ? "Hide" : "Show"}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div>
+              <label className="mb-2 block text-xs font-medium text-slate-400">
+                New Password
+              </label>
+              <input
+                type={showPasswords ? "text" : "password"}
+                value={settings.newPassword}
+                onChange={(e) => {
+                  setPasswordStatus(null);
+                  onChange("newPassword", e.target.value);
+                }}
+                placeholder="Enter new password (min 6 chars)"
+                className="h-11 w-full rounded-lg border border-white/10 bg-slate-950/80 px-3 text-sm text-slate-200 outline-none placeholder:text-slate-600 transition focus:border-blue-500/50"
+              />
+            </div>
+
+            <div>
+              <label className="mb-2 block text-xs font-medium text-slate-400">
+                Confirm Password
+              </label>
+              <input
+                type={showPasswords ? "text" : "password"}
+                value={settings.confirmPassword}
+                onChange={(e) => {
+                  setPasswordStatus(null);
+                  onChange("confirmPassword", e.target.value);
+                }}
+                placeholder="Confirm new password"
+                className="h-11 w-full rounded-lg border border-white/10 bg-slate-950/80 px-3 text-sm text-slate-200 outline-none placeholder:text-slate-600 transition focus:border-blue-500/50"
+              />
+            </div>
+          </div>
+
+          {passwordStatus && (
+            <div
+              className={`mt-4 flex items-center gap-2 rounded-lg border px-3 py-2.5 text-xs ${
+                passwordStatus.type === "success"
+                  ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-300"
+                  : "border-rose-500/20 bg-rose-500/10 text-rose-300"
+              }`}
+            >
+              {passwordStatus.type === "success" ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+              ) : (
+                <AlertCircle className="h-4 w-4 shrink-0" />
+              )}
+              <span>{passwordStatus.text}</span>
+            </div>
+          )}
+
+          <div className="mt-4 flex justify-end">
+            <button
+              type="button"
+              onClick={handleUpdatePassword}
+              className="inline-flex h-10 items-center gap-2 rounded-lg border border-blue-500/25 bg-blue-600/15 px-4 text-xs font-semibold text-blue-300 transition hover:bg-blue-600/25"
+            >
+              <KeyRound className="h-4 w-4" />
+              Update Password
+            </button>
           </div>
         </div>
       </div>

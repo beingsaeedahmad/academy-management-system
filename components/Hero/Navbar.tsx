@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  ArrowLeft,
   Bell,
   Moon,
   Settings,
@@ -12,7 +13,11 @@ import {
 
 import GlobalSearch from "@/components/Search/GlobalSearch";
 
-export default function Navbar() {
+export default function Navbar({
+  showBackToDashboard = false,
+}: {
+  showBackToDashboard?: boolean;
+}) {
   const [currentTime, setCurrentTime] = useState("");
   const [dark, setDark] = useState(true);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -75,8 +80,19 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#020817]/85 backdrop-blur-xl">
       <div className="flex h-[72px] items-center justify-between gap-4 px-4 lg:px-8">
-        <div className="min-w-0 flex-1">
-          <GlobalSearch />
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          {showBackToDashboard && (
+            <Link
+              href="/"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-slate-700 hover:bg-slate-900 hover:text-white"
+            >
+              <ArrowLeft size={14} />
+              <span className="hidden sm:inline">Dashboard</span>
+            </Link>
+          )}
+          <div className="min-w-0 flex-1">
+            <GlobalSearch />
+          </div>
         </div>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">

@@ -104,7 +104,7 @@ export default function AttendanceCell({
         ${
           isSelected
             ? `
-              z-20
+              z-10
               border-sky-400
               bg-sky-400/20
               ring-2

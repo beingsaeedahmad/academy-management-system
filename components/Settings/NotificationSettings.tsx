@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   Bell,
   Check,
@@ -11,6 +12,7 @@ import {
   UserPlus,
   Smartphone,
   AlertTriangle,
+  CheckCircle2,
 } from "lucide-react";
 
 import SettingsSection from "./SettingsSection";
@@ -47,6 +49,41 @@ export default function NotificationSettings({
    * Individual notification preferences are controlled separately.
    */
   const notificationsEnabled = settings.enabled;
+  const [testNotice, setTestNotice] = useState<string | null>(null);
+
+  const handleTestAlert = async () => {
+    if (!settings.enabled) {
+      setTestNotice("Enable notifications first to send a test alert.");
+      return;
+    }
+
+    if (
+      typeof window !== "undefined" &&
+      "Notification" in window &&
+      settings.pushNotifications
+    ) {
+      if (Notification.permission === "default") {
+        await Notification.requestPermission();
+      }
+      if (Notification.permission === "granted") {
+        new Notification("Saeed Educational Academy", {
+          body: "Test alert: Notifications are configured and active.",
+        });
+      }
+    }
+
+    setTestNotice(
+      `Test alert triggered (${
+        [
+          settings.emailNotifications && "Email",
+          settings.pushNotifications && "Push",
+          settings.smsNotifications && "SMS",
+        ]
+          .filter(Boolean)
+          .join(", ") || "In-App"
+      }).`
+    );
+  };
 
   return (
     <SettingsSection
@@ -178,15 +215,41 @@ export default function NotificationSettings({
               </div>
             </div>
 
-            {/* Master Toggle */}
+            {/* Master Toggle & Test */}
 
-            <Toggle
-              checked={settings.enabled}
-              onChange={(value) =>
-                onChange("enabled", value)
-              }
-            />
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={handleTestAlert}
+                className="rounded-lg border border-blue-500/25 bg-blue-500/10 px-3 py-1.5 text-xs font-medium text-blue-300 transition hover:bg-blue-500/20"
+              >
+                Test Alert
+              </button>
+
+              <Toggle
+                checked={settings.enabled}
+                onChange={(value) =>
+                  onChange("enabled", value)
+                }
+              />
+            </div>
           </div>
+
+          {testNotice && (
+            <div className="relative mt-4 flex items-center justify-between gap-2 rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">
+              <span className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                {testNotice}
+              </span>
+              <button
+                type="button"
+                onClick={() => setTestNotice(null)}
+                className="text-[11px] text-slate-400 hover:text-white"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
         </div>
 
         {/* ---------------------------------------------------------------- */}

@@ -15,6 +15,15 @@ interface AdmissionFormData {
   mobile: string;
   address: string;
   monthlyFees: string;
+  admissionDate: string;
+}
+
+function getTodayDateString() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
 }
 
 export default function AdmissionForm() {
@@ -42,6 +51,7 @@ export default function AdmissionForm() {
       mobile: "",
       address: "",
       monthlyFees: "",
+      admissionDate: getTodayDateString(),
     },
   });
 
@@ -75,10 +85,19 @@ export default function AdmissionForm() {
         address: data.address,
         monthlyFees: Number(data.monthlyFees),
         photo,
+        admissionDate: data.admissionDate,
       });
 
       window.dispatchEvent(new Event("student-added"));
-      reset();
+      reset({
+        studentName: "",
+        className: "",
+        fatherName: "",
+        mobile: "",
+        address: "",
+        monthlyFees: "",
+        admissionDate: getTodayDateString(),
+      });
       setPhoto("");
       setSuccessMessage(`${data.studentName} has been admitted successfully.`);
     } catch (error) {
@@ -435,7 +454,7 @@ export default function AdmissionForm() {
               </p>
             </div>
 
-            <div className="grid gap-5 md:grid-cols-2">
+            <div className="grid gap-5 md:grid-cols-3">
               {/* Monthly Fee */}
 
               <Input
@@ -443,6 +462,16 @@ export default function AdmissionForm() {
                 placeholder="Enter monthly fee"
                 autoComplete="off"
                 {...register("monthlyFees")}
+              />
+
+              {/* Admission Date */}
+
+              <Input
+                label="Admission Date"
+                type="date"
+                {...register("admissionDate", {
+                  required: true,
+                })}
               />
 
               {/* Photo Upload */}

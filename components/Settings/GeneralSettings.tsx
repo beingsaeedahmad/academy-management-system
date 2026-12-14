@@ -25,6 +25,52 @@ interface GeneralSettingsProps {
   saving?: boolean;
 }
 
+const TIMEZONE_MAP: Record<string, string> = {
+  "Asia/Karachi": "Asia/Karachi",
+  "Asia/Karachi (PKT)": "Asia/Karachi",
+  "Asia/Dubai": "Asia/Dubai",
+  "Asia/Dubai (GST)": "Asia/Dubai",
+  "Asia/Kolkata": "Asia/Kolkata",
+  "Asia/Kolkata (IST)": "Asia/Kolkata",
+  UTC: "UTC",
+};
+
+function normalizeTimezoneOption(value: string): string {
+  if (value === "Asia/Karachi") return "Asia/Karachi (PKT)";
+  if (value === "Asia/Dubai") return "Asia/Dubai (GST)";
+  if (value === "Asia/Kolkata") return "Asia/Kolkata (IST)";
+  return value;
+}
+
+function normalizeCurrencyOption(value: string): string {
+  if (value === "PKR") return "PKR — Pakistani Rupee";
+  if (value === "USD") return "USD — US Dollar";
+  if (value === "AED") return "AED — UAE Dirham";
+  if (value === "GBP") return "GBP — British Pound";
+  return value;
+}
+
+function formatDateByPreference(
+  date: Date,
+  timeZone: string,
+  dateFormat: string
+): string {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).formatToParts(date);
+
+  const day = parts.find((p) => p.type === "day")?.value ?? "01";
+  const month = parts.find((p) => p.type === "month")?.value ?? "01";
+  const year = parts.find((p) => p.type === "year")?.value ?? "2026";
+
+  if (dateFormat === "MM/DD/YYYY") return `${month}/${day}/${year}`;
+  if (dateFormat === "YYYY-MM-DD") return `${year}-${month}-${day}`;
+  return `${day}/${month}/${year}`;
+}
+
 export default function GeneralSettings({
   settings,
   onChange,
@@ -32,7 +78,7 @@ export default function GeneralSettings({
   saving = false,
 }: GeneralSettingsProps) {
   const [currentTime, setCurrentTime] = useState(
-    new Date()
+    () => new Date()
   );
 
   useEffect(() => {
@@ -43,15 +89,13 @@ export default function GeneralSettings({
     return () => clearInterval(timer);
   }, []);
 
-  const formattedDate = currentTime.toLocaleDateString(
-    "en-US",
-    {
-      weekday: "long",
-      day: "2-digit",
-      month: "long",
-      year: "numeric",
-      timeZone: "Asia/Karachi",
-    }
+  const activeTimeZone =
+    TIMEZONE_MAP[settings.timezone] ?? "Asia/Karachi";
+
+  const formattedDate = formatDateByPreference(
+    currentTime,
+    activeTimeZone,
+    settings.dateFormat
   );
 
   const formattedTime = currentTime.toLocaleTimeString(
@@ -61,7 +105,7 @@ export default function GeneralSettings({
       minute: "2-digit",
       second: "2-digit",
       hour12: true,
-      timeZone: "Asia/Karachi",
+      timeZone: activeTimeZone,
     }
   );
 
@@ -114,7 +158,7 @@ export default function GeneralSettings({
             icon={<Globe2 className="h-5 w-5" />}
             title="Timezone"
             description="Set the timezone used by the system."
-            value={settings.timezone}
+            value={normalizeTimezoneOption(settings.timezone)}
             onChange={(value) =>
               onChange("timezone", value)
             }
@@ -172,7 +216,7 @@ export default function GeneralSettings({
             }
             title="Currency"
             description="Select the currency used for fees and financial records."
-            value={settings.currency}
+            value={normalizeCurrencyOption(settings.currency)}
             onChange={(value) =>
               onChange("currency", value)
             }

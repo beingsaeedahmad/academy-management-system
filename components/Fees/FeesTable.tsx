@@ -1,26 +1,26 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpDown } from "lucide-react";
+import { Wallet } from "lucide-react";
 
 import FeesRow from "./FeesRow";
 import FeeConfirmationModal from "./FeeConfirmationModal";
-import { StudentFee } from "./feesTypes";
+import { FeeFilterType, StudentFee } from "./feesTypes";
 
 interface Props {
   fees: StudentFee[];
-
-  onPayment: (
-    id: string,
-    amount: number
-  ) => void | Promise<void>;
+  loading?: boolean;
+  filter: FeeFilterType;
+  monthLabel: string;
+  onPayment: (id: string, amount: number) => void | Promise<void>;
 }
 
 const headers = [
   "Class",
-  "Month",
+  "Adm. Date",
+  "Fee Month",
   "Due Date",
-  "Payment",
+  "Paid On",
   "Fee",
   "Paid",
   "Due",
@@ -28,161 +28,120 @@ const headers = [
   "Action",
 ];
 
+const filterLabels: Record<FeeFilterType, string> = {
+  all: "All Fee Records",
+  paid: "Paid Students",
+  pending: "Pending Fee Students",
+  defaulters: "Fee Defaulter Students",
+};
+
 export default function FeesTable({
   fees,
+  loading = false,
+  filter,
+  monthLabel,
   onPayment,
 }: Props) {
-  const [selectedFee, setSelectedFee] =
-    useState<StudentFee | null>(null);
-
-  const [remainingAmount, setRemainingAmount] =
-    useState(0);
-
-  const [loading, setLoading] = useState(false);
+  const [selectedFee, setSelectedFee] = useState<StudentFee | null>(null);
+  const [remainingAmount, setRemainingAmount] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
 
   const monthName = selectedFee
-    ? new Date(
-        selectedFee.year,
-        selectedFee.month - 1
-      ).toLocaleString("default", {
-        month: "long",
-      })
+    ? new Date(selectedFee.year, selectedFee.month - 1).toLocaleString(
+        "default",
+        {
+          month: "long",
+          year: "numeric",
+        }
+      )
     : "";
 
   return (
     <>
-      <div
-        className="
-          overflow-hidden
-          rounded-2xl
-          border border-slate-800/80
-          bg-slate-950/80
-          shadow-[0_20px_60px_-20px_rgba(0,0,0,0.45)]
-        "
-      >
+      <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-b from-slate-900/80 to-slate-950/95 shadow-[0_14px_40px_rgba(2,6,23,0.5),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md">
         {/* Table Header */}
-        <div className="border-b border-slate-800/80 bg-slate-900/40 px-5 py-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-sm font-semibold text-white">
-                Fee Records
-              </h3>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] px-6 py-4">
+          <div>
+            <h3 className="text-sm font-semibold tracking-tight text-white">
+              {filterLabels[filter]}
+            </h3>
+            <p className="mt-0.5 text-xs text-slate-400">
+              {monthLabel} · Only includes months on or after each student&apos;s
+              admission date
+            </p>
+          </div>
 
-              <p className="mt-1 text-xs text-slate-500">
-                Student fee collection and payment details
-              </p>
-            </div>
-
-            <div className="rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-1.5 text-xs font-medium text-slate-400">
-              {fees.length} Records
-            </div>
+          <div className="inline-flex items-center gap-2 rounded-xl border border-white/[0.08] bg-slate-900/80 px-3 py-1.5 text-xs font-semibold tabular-nums text-slate-300">
+            <span>{fees.length}</span>
+            <span className="text-slate-500">
+              {fees.length === 1 ? "Record" : "Records"}
+            </span>
           </div>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1200px] table-fixed">
+          <table className="w-full min-w-[1260px] table-fixed">
             <thead>
-              <tr className="border-b border-slate-800/80 bg-slate-900/70">
-                <th
-                  className="
-                    w-24
-                    px-3
-                    py-3.5
-                    text-left
-                    text-[10px]
-                    font-semibold
-                    uppercase
-                    tracking-[0.12em]
-                    text-slate-500
-                  "
-                >
-                  <div className="flex items-center gap-1.5">
-                    Roll
-                    <ArrowUpDown
-                      size={11}
-                      className="text-slate-600"
-                    />
-                  </div>
+              <tr className="border-b border-white/[0.06] bg-slate-900/70">
+                <th className="w-24 px-4 py-3.5 text-left text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+                  Roll No
                 </th>
-
-                <th
-                  className="
-                    w-56
-                    px-3
-                    py-3.5
-                    text-left
-                    text-[10px]
-                    font-semibold
-                    uppercase
-                    tracking-[0.12em]
-                    text-slate-500
-                  "
-                >
-                  <div className="flex items-center gap-1.5">
-                    Student
-                    <ArrowUpDown
-                      size={11}
-                      className="text-slate-600"
-                    />
-                  </div>
+                <th className="w-60 px-3 py-3.5 text-left text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+                  Student
                 </th>
 
                 {headers.map((item) => (
                   <th
                     key={item}
-                    className="
-                      px-2
-                      py-3.5
-                      text-center
-                      text-[10px]
-                      font-semibold
-                      uppercase
-                      tracking-[0.12em]
-                      text-slate-500
-                    "
+                    className="px-2 py-3.5 text-center text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400"
                   >
-                    <div className="flex items-center justify-center gap-1.5">
-                      {item}
-
-                      <ArrowUpDown
-                        size={11}
-                        className="text-slate-600"
-                      />
-                    </div>
+                    {item}
                   </th>
                 ))}
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-slate-800/60">
-              {fees.length > 0 ? (
+            <tbody className="divide-y divide-white/[0.04]">
+              {loading ? (
+                Array.from({ length: 5 }).map((_, idx) => (
+                  <tr key={idx} className="animate-pulse">
+                    <td colSpan={12} className="px-4 py-4">
+                      <div className="h-8 w-full rounded-lg bg-slate-800/60" />
+                    </td>
+                  </tr>
+                ))
+              ) : fees.length > 0 ? (
                 fees.map((fee) => (
                   <FeesRow
                     key={fee.id}
                     fee={fee}
-                    onCollect={(fee, amount) => {
-                      setSelectedFee(fee);
+                    onCollect={(targetFee, amount) => {
+                      setSelectedFee(targetFee);
                       setRemainingAmount(amount);
                     }}
                   />
                 ))
               ) : (
                 <tr>
-                  <td
-                    colSpan={11}
-                    className="py-16 text-center"
-                  >
+                  <td colSpan={12} className="py-16 text-center">
                     <div className="flex flex-col items-center">
-                      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-slate-800 bg-slate-900 text-slate-600">
-                        <span className="text-lg">₹</span>
+                      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/[0.08] bg-slate-900 text-slate-500">
+                        <Wallet size={20} />
                       </div>
 
-                      <p className="text-sm font-medium text-slate-300">
-                        No fee records found
+                      <p className="text-sm font-semibold text-slate-200">
+                        No {filter === "all" ? "fee records" : filter} found for{" "}
+                        {monthLabel}
                       </p>
 
-                      <p className="mt-1 text-xs text-slate-500">
-                        Fee records will appear here.
+                      <p className="mt-1 max-w-md text-xs text-slate-500">
+                        {filter === "defaulters"
+                          ? "Great news — there are no overdue fee defaulters for this selection."
+                          : filter === "pending"
+                          ? "All eligible students have settled their fees for this selection."
+                          : filter === "paid"
+                          ? "No paid fee records match this filter yet."
+                          : "Students admitted after this month are automatically excluded from prior months."}
                       </p>
                     </div>
                   </td>
@@ -195,31 +154,25 @@ export default function FeesTable({
 
       <FeeConfirmationModal
         open={selectedFee !== null}
-        loading={loading}
+        loading={submitting}
         studentName={selectedFee?.name ?? ""}
         month={monthName}
         amount={remainingAmount}
         onClose={() => {
-          if (loading) return;
-
+          if (submitting) return;
           setSelectedFee(null);
           setRemainingAmount(0);
         }}
         onConfirm={async () => {
           if (!selectedFee) return;
-
-          setLoading(true);
+          setSubmitting(true);
 
           try {
-            await onPayment(
-              selectedFee.id,
-              remainingAmount
-            );
-
+            await onPayment(selectedFee.id, remainingAmount);
             setSelectedFee(null);
             setRemainingAmount(0);
           } finally {
-            setLoading(false);
+            setSubmitting(false);
           }
         }}
       />

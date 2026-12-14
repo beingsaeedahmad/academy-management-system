@@ -579,3 +579,200 @@ export async function getMonthlyChartData(): Promise<
     })
   );
 }
+
+/* =========================================================
+   ENHANCED DASHBOARD CHARTS DATA
+========================================================= */
+
+export interface ClassDistributionPoint {
+  className: string;
+  students: number;
+  monthlyFeeTotal: number;
+}
+
+export interface MonthlyRevenuePoint {
+  month: string;
+  students: number;
+  collected: number;
+  pending: number;
+  total: number;
+}
+
+export interface CurrentMonthFeeSplit {
+  paidCount: number;
+  pendingCount: number;
+  overdueCount: number;
+  paidAmount: number;
+  pendingAmount: number;
+  overdueAmount: number;
+}
+
+export interface DashboardChartsData {
+  monthly: MonthlyRevenuePoint[];
+  classDistribution: ClassDistributionPoint[];
+  currentMonthFeeSplit: CurrentMonthFeeSplit;
+}
+
+export async function getDashboardChartsData(): Promise<DashboardChartsData> {
+  const now = new Date();
+  const currentMonth = now.getMonth() + 1;
+  const currentYear = now.getFullYear();
+
+  const startOfToday = new Date(now);
+  startOfToday.setHours(0, 0, 0, 0);
+
+  const months: { month: number; year: number; label: string }[] = [];
+  for (let i = 5; i >= 0; i--) {
+    const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    months.push({
+      month: date.getMonth() + 1,
+      year: date.getFullYear(),
+      label: date.toLocaleString("en-US", { month: "short" }),
+    });
+  }
+
+  type StudentRow = {
+    className: string;
+    monthlyFees: number;
+    admissionDate: Date;
+  };
+
+  type FeeRow = {
+    month: number;
+    year: number;
+    totalFee: number;
+    paidAmount: number;
+    dueDate: Date;
+    student: {
+      admissionDate: Date;
+    };
+  };
+
+  const [allStudents, rawFees]: [StudentRow[], FeeRow[]] = await Promise.all([
+    prisma.student.findMany({
+      select: {
+        className: true,
+        monthlyFees: true,
+        admissionDate: true,
+      },
+    }),
+    prisma.fee.findMany({
+      where: {
+        OR: months.map(({ month, year }) => ({ month, year })),
+      },
+      select: {
+        month: true,
+        year: true,
+        totalFee: true,
+        paidAmount: true,
+        dueDate: true,
+        student: {
+          select: {
+            admissionDate: true,
+          },
+        },
+      },
+    }),
+  ]);
+
+  // 1. Class Distribution
+  const classMap = new Map<string, { students: number; monthlyFeeTotal: number }>();
+  for (const s of allStudents) {
+    const key = s.className || "Unassigned";
+    const entry = classMap.get(key) ?? { students: 0, monthlyFeeTotal: 0 };
+    entry.students += 1;
+    entry.monthlyFeeTotal += Number(s.monthlyFees ?? 0);
+    classMap.set(key, entry);
+  }
+
+  const classDistribution: ClassDistributionPoint[] = Array.from(
+    classMap.entries()
+  )
+    .map(([className, info]) => ({
+      className,
+      students: info.students,
+      monthlyFeeTotal: info.monthlyFeeTotal,
+    }))
+    .sort((a, b) => b.students - a.students);
+
+  // 2. Eligible Fees
+  const eligibleFees = rawFees.filter((fee: FeeRow) => {
+    const adm = new Date(fee.student.admissionDate);
+    const admYear = adm.getFullYear();
+    const admMonth = adm.getMonth() + 1;
+    return (
+      fee.year > admYear || (fee.year === admYear && fee.month >= admMonth)
+    );
+  });
+
+  // 3. Monthly Admissions + Revenue (Collected vs Pending)
+  const monthly: MonthlyRevenuePoint[] = months.map(
+    ({ month, year, label }) => {
+      const monthStudents = allStudents.filter((student: StudentRow) => {
+        const adm = new Date(student.admissionDate);
+        return adm.getMonth() + 1 === month && adm.getFullYear() === year;
+      }).length;
+
+      const monthFees = eligibleFees.filter(
+        (fee: FeeRow) => fee.month === month && fee.year === year
+      );
+
+      let collected = 0;
+      let pending = 0;
+      for (const fee of monthFees) {
+        const feeTotal = Number(fee.totalFee ?? 0);
+        const feePaid = Math.min(Number(fee.paidAmount ?? 0), feeTotal);
+        collected += feePaid;
+        pending += Math.max(feeTotal - feePaid, 0);
+      }
+
+      return {
+        month: label,
+        students: monthStudents,
+        collected,
+        pending,
+        total: collected + pending,
+      };
+    }
+  );
+
+  // 4. Current Month Fee Split (Paid / Pending / Overdue)
+  const currentMonthFeeSplit: CurrentMonthFeeSplit = {
+    paidCount: 0,
+    pendingCount: 0,
+    overdueCount: 0,
+    paidAmount: 0,
+    pendingAmount: 0,
+    overdueAmount: 0,
+  };
+
+  for (const fee of eligibleFees) {
+    if (fee.month !== currentMonth || fee.year !== currentYear) continue;
+
+    const feeTotal = Number(fee.totalFee ?? 0);
+    const feePaid = Math.min(Number(fee.paidAmount ?? 0), feeTotal);
+    const remaining = Math.max(feeTotal - feePaid, 0);
+
+    if (remaining <= 0) {
+      currentMonthFeeSplit.paidCount += 1;
+      currentMonthFeeSplit.paidAmount += feePaid;
+    } else {
+      const dueDay = new Date(fee.dueDate);
+      dueDay.setHours(0, 0, 0, 0);
+
+      if (dueDay < startOfToday) {
+        currentMonthFeeSplit.overdueCount += 1;
+        currentMonthFeeSplit.overdueAmount += remaining;
+      } else {
+        currentMonthFeeSplit.pendingCount += 1;
+        currentMonthFeeSplit.pendingAmount += remaining;
+      }
+    }
+  }
+
+  return {
+    monthly,
+    classDistribution,
+    currentMonthFeeSplit,
+  };
+}

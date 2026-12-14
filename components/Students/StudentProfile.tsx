@@ -28,7 +28,13 @@ export default function StudentProfile({
   student,
   onClose,
 }: Props) {
-  const fees = student.fees ?? [];
+  const admissionDate = new Date(student.admissionDate);
+  const admYear = admissionDate.getFullYear();
+  const admMonth = admissionDate.getMonth() + 1;
+
+  const fees = (student.fees ?? []).filter(
+    (fee) => fee.year > admYear || (fee.year === admYear && fee.month >= admMonth)
+  );
   const attendance = student.attendance ?? [];
 
   const totalFee = fees.reduce(

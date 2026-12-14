@@ -19,25 +19,29 @@ import {
 } from "@/actions/studentActions";
 
 import { Student } from "@/types";
+import {
+  filterStudentsByType,
+  StudentFilterType,
+} from "./studentFilters";
 
 interface Props {
   onView: (student: Student) => void;
-
   search: string;
-
-  filter:
-    | "all"
-    | "active"
-    | "new"
-    | "defaulters";
+  filter: StudentFilterType;
+  students?: Student[];
+  onStudentsChanged?: () => Promise<void> | void;
 }
 
 export default function StudentTable({
   onView,
   search,
   filter,
+  students: externalStudents,
+  onStudentsChanged,
 }: Props) {
-  const [students, setStudents] = useState<Student[]>([]);
+  const [internalStudents, setInternalStudents] = useState<Student[]>([]);
+  const students = externalStudents ?? internalStudents;
+
   const [editStudent, setEditStudent] =
     useState<Student | null>(null);
 
@@ -53,88 +57,44 @@ export default function StudentTable({
   const router = useRouter();
 
   useEffect(() => {
-    async function loadStudents() {
-      try {
-        const data = await getStudents();
+    if (externalStudents !== undefined) return;
+    let active = true;
 
-        setStudents(
-          data.sort(
-            (a: Student, b: Student) =>
-              a.name.localeCompare(b.name)
+    getStudents()
+      .then((data) => {
+        if (!active) return;
+        setInternalStudents(
+          data.sort((a: Student, b: Student) =>
+            a.name.localeCompare(b.name)
           )
         );
-      } catch (error) {
-        console.error(
-          "STUDENTS LOAD ERROR:",
-          error
-        );
-      }
-    }
+      })
+      .catch((error) => {
+        console.error("STUDENTS LOAD ERROR:", error);
+      });
 
-    loadStudents();
-  }, []);
+    return () => {
+      active = false;
+    };
+  }, [externalStudents]);
 
-  const filteredStudents = students
+  const byCardFilter = filterStudentsByType(students, filter);
+
+  const filteredStudents = byCardFilter
     .filter((student) => {
-      const value =
-        search.trim().toLowerCase();
+      const value = search.trim().toLowerCase();
+      if (!value) return true;
 
-      const matchesSearch =
-        student.name
-          .toLowerCase()
-          .includes(value) ||
-        student.fatherName
-          .toLowerCase()
-          .includes(value) ||
-        student.className
-          .toLowerCase()
-          .includes(value) ||
-        student.admissionNo
-          .toLowerCase()
-          .includes(value) ||
-        student.rollNumber
-          .toLowerCase()
-          .includes(value) ||
-        student.phone
-          .toLowerCase()
-          .includes(value);
-
-      if (!matchesSearch) return false;
-
-      switch (filter) {
-        case "active":
-          return student.status === "Active";
-
-        case "new": {
-          const created =
-            new Date(student.createdAt);
-
-          const today = new Date();
-
-          return (
-            created.getMonth() ===
-              today.getMonth() &&
-            created.getFullYear() ===
-              today.getFullYear()
-          );
-        }
-
-        case "defaulters":
-          return (
-            student.fees?.some(
-              (fee) =>
-                fee.status === "Pending" ||
-                fee.status === "Overdue"
-            ) ?? false
-          );
-
-        default:
-          return true;
-      }
+      return (
+        student.name.toLowerCase().includes(value) ||
+        student.fatherName.toLowerCase().includes(value) ||
+        student.className.toLowerCase().includes(value) ||
+        student.admissionNo.toLowerCase().includes(value) ||
+        student.rollNumber.toLowerCase().includes(value) ||
+        student.phone.toLowerCase().includes(value)
+      );
     })
-    .sort((a, b) =>
-      a.name.localeCompare(b.name)
-    );
+    .sort((a, b) => a.name.localeCompare(b.name));
 
   const handleDelete = async () => {
     if (!selectedStudent) return;
@@ -142,16 +102,18 @@ export default function StudentTable({
     try {
       setDeleting(true);
 
-      await deleteStudent(
-        selectedStudent.id
-      );
+      await deleteStudent(selectedStudent.id);
 
-      setStudents((prev) =>
-        prev.filter(
-          (student) =>
-            student.id !== selectedStudent.id
-        )
-      );
+      if (externalStudents === undefined) {
+        setInternalStudents((prev) =>
+          prev.filter(
+            (student) => student.id !== selectedStudent.id
+          )
+        );
+      }
+      if (onStudentsChanged) {
+        await onStudentsChanged();
+      }
 
       setDeleteModal(false);
       setSelectedStudent(null);
@@ -206,61 +168,8 @@ export default function StudentTable({
             py-5
           "
         >
-          <div className="flex items-center gap-3">
-            <div
-              className="
-                flex
-                h-10
-                w-10
-                items-center
-                justify-center
-                rounded-xl
-                border
-                border-blue-500/15
-                bg-blue-500/10
-              "
-            >
-              <GraduationCap
-                size={19}
-                className="text-blue-400"
-              />
-            </div>
 
-            <div>
-              <h3 className="text-sm font-semibold text-white">
-                Student Directory
-              </h3>
-
-              <p className="mt-0.5 text-[10px] text-slate-500">
-                {filteredStudents.length}{" "}
-                student
-                {filteredStudents.length !== 1
-                  ? "s"
-                  : ""}{" "}
-                displayed
-              </p>
-            </div>
-          </div>
-
-          <div
-            className="
-              hidden
-              rounded-full
-              border
-              border-slate-800
-              bg-slate-900/70
-              px-3
-              py-1.5
-              text-[9px]
-              font-medium
-              uppercase
-              tracking-wider
-              text-slate-500
-              sm:block
-            "
-          >
-            A — Z
-          </div>
+ 
         </div>
 
         {/* Table */}
@@ -761,20 +670,17 @@ export default function StudentTable({
             setEditStudent(null)
           }
           onUpdated={async () => {
-            const data =
-              await getStudents();
-
-            setStudents(
-              (data as Student[]).sort(
-                (
-                  a: Student,
-                  b: Student
-                ) =>
-                  a.name.localeCompare(
-                    b.name
-                  )
-              )
-            );
+            if (externalStudents === undefined) {
+              const data = await getStudents();
+              setInternalStudents(
+                (data as Student[]).sort((a: Student, b: Student) =>
+                  a.name.localeCompare(b.name)
+                )
+              );
+            }
+            if (onStudentsChanged) {
+              await onStudentsChanged();
+            }
 
             setEditStudent(null);
 
