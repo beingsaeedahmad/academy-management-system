@@ -28,16 +28,30 @@ export default function AttendanceOverviewCards() {
   });
 
   useEffect(() => {
+    let active = true;
+
     async function loadSummary() {
       try {
         const data = await getAttendanceSummary();
-        setSummary(data);
+        if (active) setSummary(data);
       } catch (error) {
         console.error("LOAD SUMMARY ERROR:", error);
       }
     }
 
-    loadSummary();
+    const handleAttendanceUpdate = () => {
+      void loadSummary();
+    };
+
+    void loadSummary();
+    window.addEventListener("attendance-updated", handleAttendanceUpdate);
+    return () => {
+      active = false;
+      window.removeEventListener(
+        "attendance-updated",
+        handleAttendanceUpdate
+      );
+    };
   }, []);
   const cards = [
     {
@@ -77,10 +91,10 @@ export default function AttendanceOverviewCards() {
       glow: "hover:shadow-[0_8px_32px_rgba(239,68,68,0.12)]",
     },
     {
-      title: "Leave Students",
+      title: "Late Today",
       value: summary.late,
-      subtitle: "Leave attendance",
-      description: "Students leave",
+      subtitle: "Attendance marked late",
+      description: "Students marked late today",
       icon: Clock,
       color: "text-amber-400",
       bg: "bg-amber-500/10",

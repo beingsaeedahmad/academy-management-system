@@ -4,184 +4,199 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
-import { Student } from "@/types";
+import type { AttendanceRecord, Student } from "@/types";
+import {
+  deleteAttendance,
+  getAttendance,
+  saveAttendance,
+} from "@/actions/attendanceActions";
 
+import { createAttendanceGrid } from "./attendanceData";
 import {
   AttendanceGrid,
   AttendanceStatus,
   SelectedCell,
 } from "./attendanceTypes";
-
-
 import {
+  formatDate,
   generateMonthDates,
   getCurrentMonth,
   getCurrentYear,
   getTodayColumn,
 } from "./attendanceUtils";
 
-import {
-  getAttendance,
-  saveAttendance,
-  deleteAttendance,
-} from "@/actions/attendanceActions";
+const VALID_STATUSES: AttendanceStatus[] = ["", "P", "A", "L", "H"];
 
-
-
-
-export default function useAttendanceGrid(
-  students: Student[]
-) {
-
-
-function createEmptyGrid(students: Student[]): AttendanceGrid {
-  const grid: AttendanceGrid = {};
-
-  students.forEach((student) => {
-    grid[student.id] = {};
-  });
-
-  return grid;
+function isAttendanceStatus(status: string): status is AttendanceStatus {
+  return VALID_STATUSES.some((validStatus) => validStatus === status);
 }
 
-const [month, setMonth] = useState(
-  getCurrentMonth()
-);
-
-const [year, setYear] = useState(
-  getCurrentYear()
-);
+export default function useAttendanceGrid(students: Student[]) {
+  const [month, setMonth] = useState(getCurrentMonth());
+  const [year, setYear] = useState(getCurrentYear());
   const dates = useMemo(
     () => generateMonthDates(year, month),
     [month, year]
   );
+  const [grid, setGrid] = useState<AttendanceGrid>({});
+  const [selectedCell, setSelectedCell] = useState<SelectedCell>({
+    row: 0,
+    column: Math.max(getTodayColumn(dates), 0),
+  });
+  const [saveState, setSaveState] = useState<
+    "idle" | "saving" | "saved" | "error"
+  >("idle");
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [loadedAttendanceKey, setLoadedAttendanceKey] = useState<string | null>(
+    null
+  );
+  const [loadError, setLoadError] = useState<{
+    key: string;
+    message: string;
+  } | null>(null);
+  const saveQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const saveSequenceRef = useRef(0);
 
-  const [grid, setGrid] =
-    useState<AttendanceGrid>({});
-
-  const [selectedCell, setSelectedCell] =
-    useState<SelectedCell>({
-      row: 0,
-      column: Math.max(
-        getTodayColumn(dates),
-        0
-      ),
-    });
+  const requestKey = `${year}:${month}:${reloadKey}:${students
+    .map((student) => student.id)
+    .join(",")}`;
+  const attendanceLoading =
+    students.length > 0 && loadedAttendanceKey !== requestKey;
+  const attendanceError =
+    loadError?.key === requestKey ? loadError.message : null;
 
   useEffect(() => {
-    setGrid(createEmptyGrid(students));
-  }, [students]);
-    useEffect(() => {
+    if (!students.length) return;
+
+    let active = true;
+
     async function loadAttendance() {
-      if (!students.length) return;
-
       try {
-        const records = await getAttendance(
-          month,
-          year
-        );
+        const records = await getAttendance(month, year);
+        if (!active) return;
 
-        const newGrid =
-          createEmptyGrid(students);
+        const nextGrid = createAttendanceGrid(students);
+        records.forEach((record: AttendanceRecord) => {
+          if (!isAttendanceStatus(record.status)) return;
 
-        records.forEach((record: {
-  studentId: string;
-  date: Date;
-  status: string;
-}) => {
-          const d = new Date(record.date);
-
-          const date =
-            `${d.getFullYear()}-` +
-            `${String(
-              d.getMonth() + 1
-            ).padStart(2, "0")}-` +
-            `${String(
-              d.getDate()
-            ).padStart(2, "0")}`;
-
-          if (newGrid[record.studentId]) {
-            newGrid[record.studentId][date] =
-              record.status as AttendanceStatus;
+          const date = formatDate(new Date(record.date));
+          if (nextGrid[record.studentId]) {
+            nextGrid[record.studentId][date] = record.status;
           }
         });
 
-        setGrid(newGrid);
+        setGrid(nextGrid);
+        setLoadError(null);
       } catch (error) {
-        console.error(
-          "LOAD ATTENDANCE ERROR:",
-          error
-        );
+        console.error("LOAD ATTENDANCE ERROR:", error);
+        if (active) {
+          setLoadError({
+            key: requestKey,
+            message: "Attendance records could not be loaded. Please try again.",
+          });
+        }
+      } finally {
+        if (active) setLoadedAttendanceKey(requestKey);
       }
     }
 
-    loadAttendance();
-  }, [students, month, year]);
+    void loadAttendance();
+
+    return () => {
+      active = false;
+    };
+  }, [students, month, year, reloadKey, requestKey]);
 
   const setAttendance = useCallback(
-    async (
+    (
       studentId: string,
       date: string,
       status: AttendanceStatus
     ) => {
-      try {
-        if (status === "") {
-          await deleteAttendance(
-            studentId,
-            date
-          );
-        } else {
-          await saveAttendance(
-            studentId,
-            date,
-            status
-          );
+      const requestSequence = ++saveSequenceRef.current;
+      setSaveState("saving");
+      setSaveError(null);
+
+      const persist = async () => {
+        try {
+          if (status === "") {
+            await deleteAttendance(studentId, date);
+          } else {
+            await saveAttendance(studentId, date, status);
+          }
+
+          setGrid((current) => ({
+            ...current,
+            [studentId]: {
+              ...current[studentId],
+              [date]: status,
+            },
+          }));
+          window.dispatchEvent(new Event("attendance-updated"));
+
+          if (requestSequence === saveSequenceRef.current) {
+            setSaveState("saved");
+          }
+        } catch (error) {
+          console.error("SAVE ATTENDANCE ERROR:", error);
+          if (requestSequence === saveSequenceRef.current) {
+            setSaveState("error");
+            setSaveError(
+              "Attendance could not be saved. Choose the status again to retry."
+            );
+          }
         }
+      };
 
-        setGrid((prev) => ({
-          ...prev,
-          [studentId]: {
-            ...prev[studentId],
-            [date]: status,
-          },
-        }));
-      } catch (error) {
-        console.error(
-          "SAVE ATTENDANCE ERROR:",
-          error
-        );
-      }
+      saveQueueRef.current = saveQueueRef.current.then(persist, persist);
+      return saveQueueRef.current;
     },
     []
   );
 
-  const moveSelection = useCallback(
-    (row: number, column: number) => {
-      setSelectedCell({
-        row,
-        column,
-      });
-    },
-    []
-  );
-    const changeMonth = useCallback(
+  const moveSelection = useCallback((row: number, column: number) => {
+    setSelectedCell({ row, column });
+  }, []);
+
+  const resetSelectionRow = useCallback(() => {
+    setSelectedCell((current) => ({ ...current, row: 0 }));
+  }, []);
+
+  const changeMonth = useCallback(
     (newMonth: number, newYear: number) => {
+      if (newMonth === month && newYear === year) return;
+
+      const nextDates = generateMonthDates(newYear, newMonth);
+      const todayColumn = getTodayColumn(nextDates);
+      setSelectedCell((current) => ({
+        row: current.row,
+        column:
+          todayColumn >= 0
+            ? todayColumn
+            : Math.min(current.column, nextDates.length - 1),
+      }));
       setMonth(newMonth);
       setYear(newYear);
+      setSaveState("idle");
+      setSaveError(null);
+      saveSequenceRef.current += 1;
     },
-    []
+    [month, year]
   );
+
+  const reloadAttendance = useCallback(() => {
+    setReloadKey((current) => current + 1);
+  }, []);
 
   const focusToday = useCallback(() => {
     setSelectedCell({
       row: 0,
-      column: Math.max(
-        getTodayColumn(dates),
-        0
-      ),
+      column: Math.max(getTodayColumn(dates), 0),
     });
   }, [dates]);
 
@@ -191,10 +206,15 @@ const [year, setYear] = useState(
     dates,
     grid,
     selectedCell,
-
+    attendanceLoading,
+    attendanceError,
+    saveState,
+    saveError,
     setAttendance,
     moveSelection,
+    resetSelectionRow,
     changeMonth,
+    reloadAttendance,
     focusToday,
   };
 }

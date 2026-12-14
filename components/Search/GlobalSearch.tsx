@@ -9,6 +9,7 @@ import {
 
 import {
   useEffect,
+  useRef,
   useState,
 } from "react";
 
@@ -38,7 +39,8 @@ type SearchStudentResult = {
 type SearchNoteResult = {
   id: string;
   title: string;
-  subject: string;
+  subject: string | null;
+  fileUrl: string | null;
 };
 
 type SearchFeeResult = {
@@ -59,12 +61,15 @@ type SearchResults = {
 export default function GlobalSearch() {
 
   const router = useRouter();
+  const searchRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const [query, setQuery] = useState("");
 
   const [open, setOpen] = useState(false);
 
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const [results, setResults] = useState<SearchResults>({
     students: [],
@@ -74,6 +79,7 @@ export default function GlobalSearch() {
 
   useEffect(() => {
 
+    let cancelled = false;
     const timer = setTimeout(async () => {
 
       if (!query.trim()) {
@@ -83,28 +89,45 @@ export default function GlobalSearch() {
           notes: [],
           fees: [],
         });
+        setError("");
+        setLoading(false);
 
         return;
 
       }
 
       setLoading(true);
+      setError("");
 
       try {
 
         const data = await globalSearch(query);
 
-        setResults(data);
+        if (!cancelled) setResults(data);
+
+      } catch {
+
+        if (!cancelled) {
+          setResults({
+            students: [],
+            notes: [],
+            fees: [],
+          });
+          setError("Search is unavailable right now. Please try again.");
+        }
 
       } finally {
 
-        setLoading(false);
+        if (!cancelled) setLoading(false);
 
       }
 
     }, 300);
 
-    return () => clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
 
   }, [query]);
 
@@ -112,11 +135,12 @@ export default function GlobalSearch() {
 
     function handleKey(e: KeyboardEvent) {
 
-      if (e.ctrlKey && e.key.toLowerCase() === "k") {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
 
         e.preventDefault();
 
         setOpen(true);
+        inputRef.current?.focus();
 
       }
 
@@ -141,9 +165,24 @@ export default function GlobalSearch() {
 
   }, []);
 
+  useEffect(() => {
+    function handleOutsidePointer(event: PointerEvent) {
+      if (
+        event.target instanceof Node &&
+        !searchRef.current?.contains(event.target)
+      ) {
+        setOpen(false);
+      }
+    }
+
+    document.addEventListener("pointerdown", handleOutsidePointer);
+    return () =>
+      document.removeEventListener("pointerdown", handleOutsidePointer);
+  }, []);
+
   return (
 
-    <div className="relative w-[420px]">
+    <div ref={searchRef} className="relative w-full max-w-[420px]">
 
       <Search
         size={18}
@@ -157,11 +196,15 @@ export default function GlobalSearch() {
       />
 
       <input
+        ref={inputRef}
+        id="global-search"
         value={query}
         onFocus={() => setOpen(true)}
         onChange={(e) =>
           setQuery(e.target.value)
         }
+        aria-label="Search students, fees, and notes"
+        autoComplete="off"
         placeholder="Search students, fees, notes..."
         className="
           h-12
@@ -171,7 +214,8 @@ export default function GlobalSearch() {
           border-slate-700
           bg-slate-900
           pl-12
-          pr-24
+          pr-4
+          sm:pr-24
           text-white
           placeholder:text-slate-500
           outline-none
@@ -182,6 +226,8 @@ export default function GlobalSearch() {
 
       <span
         className="
+        hidden
+        sm:inline-flex
           absolute
           right-3
           top-1/2
@@ -202,6 +248,9 @@ export default function GlobalSearch() {
       {open && (
 
         <div
+          id="global-search-results"
+          role="region"
+          aria-label="Search results"
           className="
             absolute
             mt-3
@@ -226,7 +275,13 @@ export default function GlobalSearch() {
 
           )}
 
-          {!loading && (
+          {!loading && error && (
+            <div role="alert" className="p-4 text-sm text-rose-400">
+              {error}
+            </div>
+          )}
+
+          {!loading && !error && (
 
             <>
 
@@ -359,49 +414,43 @@ export default function GlobalSearch() {
                   </div>
 
                   {results.notes.map((note: SearchNoteResult) => (
-
-                    <button
+                    <div
                       key={note.id}
-                      onClick={() => {
-
-                        router.push("/notes");
-
-                        setOpen(false);
-
-                      }}
                       className="
                         flex
-                        w-full
                         items-center
                         gap-3
                         p-4
-                        hover:bg-slate-800
+                        border-b
+                        border-slate-800
                       "
                     >
-
                       <BookOpen
                         className="text-green-400"
                         size={18}
                       />
-
-                      <div className="text-left">
-
-                        <p className="text-white">
-
-                          {note.title}
-
-                        </p>
-
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-white">{note.title}</p>
                         <p className="text-xs text-slate-400">
-
-                          {note.subject}
-
+                          {note.subject || "Unassigned subject"}
                         </p>
-
                       </div>
-
-                    </button>
-
+                      {note.fileUrl ? (
+                        <a
+                          href={note.fileUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => setOpen(false)}
+                          className="shrink-0 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm text-white hover:border-green-500"
+                        >
+                          Open file
+                        </a>
+                      ) : (
+                        <span className="shrink-0 text-xs text-slate-500">
+                          No file
+                        </span>
+                      )}
+                    </div>
                   ))}
 
                 </>
@@ -471,7 +520,7 @@ export default function GlobalSearch() {
               {!results.students.length &&
                !results.notes.length &&
                !results.fees.length &&
-               query && (
+               query.trim() && (
 
                 <div className="p-5 text-slate-500">
 

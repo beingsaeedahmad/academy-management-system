@@ -14,6 +14,7 @@ const ATTENDANCE_SPACE_CYCLE: AttendanceStatus[] = [
   "P",
   "A",
   "L",
+  "H",
 ];
 
 interface Props {
@@ -37,6 +38,7 @@ interface Props {
   studentIds: string[];
 
   grid: AttendanceGrid;
+  disabled?: boolean;
 }
 
 export default function useKeyboardNavigation({
@@ -47,9 +49,12 @@ export default function useKeyboardNavigation({
   setAttendance,
   studentIds,
   grid,
+  disabled = false,
 }: Props) {
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
+      if (disabled) return;
+
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName?.toLowerCase();
       if (
@@ -61,6 +66,7 @@ export default function useKeyboardNavigation({
         return;
       }
 
+      if (!target?.closest("[data-attendance-grid]")) return;
       if (totalRows === 0 || dates.length === 0) return;
 
       const { row, column } = selectedCell;
@@ -160,11 +166,21 @@ export default function useKeyboardNavigation({
 
           break;
 
-        /* ================= Empty ================= */
+        /* ================= Clear attendance ================= */
 
         case "Delete":
         case "Backspace":
         case "0":
+          e.preventDefault();
+
+          if (currentCol && currentStudentId && !currentCol.isSunday) {
+            setAttendance(currentStudentId, currentCol.date, "");
+          }
+
+          break;
+
+        /* ================= Cycle attendance status ================= */
+
         case " ":
           e.preventDefault();
 
@@ -183,22 +199,31 @@ export default function useKeyboardNavigation({
 
         /* ================= Tab ================= */
 
-        case "Tab":
-          e.preventDefault();
-
+        case "Tab": {
+          let nextRow = row;
+          let nextColumn = column;
           if (e.shiftKey) {
             if (column > 0) {
-              moveSelection(row, column - 1);
+              nextColumn -= 1;
             } else if (row > 0) {
-              moveSelection(row - 1, dates.length - 1);
+              nextRow -= 1;
+              nextColumn = dates.length - 1;
+            } else {
+              break;
             }
           } else if (column < dates.length - 1) {
-            moveSelection(row, column + 1);
+            nextColumn += 1;
           } else if (row < totalRows - 1) {
-            moveSelection(row + 1, 0);
+            nextRow += 1;
+            nextColumn = 0;
+          } else {
+            break;
           }
 
+          e.preventDefault();
+          moveSelection(nextRow, nextColumn);
           break;
+        }
 
         /* ================= PageUp / PageDown ================= */
 
@@ -215,9 +240,8 @@ export default function useKeyboardNavigation({
         /* ================= Enter ================= */
 
         case "Enter":
-          e.preventDefault();
-
           if (row < totalRows - 1) {
+            e.preventDefault();
             moveSelection(row + 1, column);
           }
 
@@ -244,5 +268,6 @@ export default function useKeyboardNavigation({
     setAttendance,
     studentIds,
     grid,
+    disabled,
   ]);
 }
