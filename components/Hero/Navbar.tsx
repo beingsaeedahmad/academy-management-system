@@ -232,7 +232,7 @@ export default function Navbar({
         <div className="flex min-w-0 flex-1 items-center gap-3">
           {showBackToDashboard && (
             <Link
-              href="/"
+              href="/dashboard"
               className={`inline-flex shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium transition ${
                 dark
                   ? "border-slate-800 bg-slate-900/60 text-slate-300 hover:border-slate-700 hover:bg-slate-900 hover:text-white"

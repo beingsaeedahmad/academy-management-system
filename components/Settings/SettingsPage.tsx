@@ -506,7 +506,7 @@ export default function SettingsPage() {
           {/* BRAND + BACK */}
           <div className="border-b border-slate-800/70 px-6 py-5">
             <Link
-              href="/"
+              href="/dashboard"
               className="mb-4 inline-flex items-center gap-2 rounded-lg border border-white/[0.08] bg-slate-900/70 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-white/[0.16] hover:text-white"
             >
               <ArrowLeft size={13} />
@@ -779,7 +779,7 @@ export default function SettingsPage() {
                         Security Settings
                       </button>
                       <Link
-                        href="/"
+                        href="/dashboard"
                         className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-slate-300 hover:bg-slate-900 hover:text-white"
                       >
                         <ArrowLeft size={14} />

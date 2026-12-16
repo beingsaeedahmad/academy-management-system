@@ -16,8 +16,10 @@ interface Props {
   studentName: string;
   month: string;
   amount: number;
+  paymentDate: string;
 
   onClose: () => void;
+  onPaymentDateChange: (date: string) => void;
   onConfirm: () => void;
 }
 
@@ -27,7 +29,9 @@ export default function FeeConfirmationModal({
   studentName,
   month,
   amount,
+  paymentDate,
   onClose,
+  onPaymentDateChange,
   onConfirm,
 }: Props) {
   return (
@@ -151,6 +155,27 @@ export default function FeeConfirmationModal({
                   value={month}
                 />
 
+                <div className="flex items-center justify-between gap-3 border-b border-slate-800 p-5">
+                  <label
+                    htmlFor="fee-payment-date"
+                    className="flex items-center gap-3 text-slate-400"
+                  >
+                    <CalendarDays size={20} />
+                    Payment Date
+                  </label>
+                  <input
+                    id="fee-payment-date"
+                    type="date"
+                    required
+                    disabled={loading}
+                    value={paymentDate}
+                    onChange={(event) =>
+                      onPaymentDateChange(event.target.value)
+                    }
+                    className="min-w-0 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-right text-white outline-none focus:border-emerald-500"
+                  />
+                </div>
+
                 <Row
                   last
                   icon={<Banknote size={20} />}
@@ -187,7 +212,7 @@ export default function FeeConfirmationModal({
               </button>
 
               <button
-                disabled={loading}
+                disabled={loading || !paymentDate}
                 onClick={onConfirm}
                 className="
                 flex-1

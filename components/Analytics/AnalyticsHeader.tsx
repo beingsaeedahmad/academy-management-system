@@ -24,11 +24,10 @@ export default function AnalyticsHeader({
         relative
         mb-6
         overflow-hidden
-        rounded-2xl
-        border border-white/[0.06]
-        bg-slate-950/70
-        backdrop-blur-xl
-        shadow-[0_20px_60px_-35px_rgba(37,99,235,0.35)]
+        rounded-[24px]
+        border border-[var(--panel-border)]
+        bg-[var(--panel)]
+        shadow-[0_12px_36px_rgba(15,23,42,0.07)]
       "
     >
       {/* ========================================= */}
@@ -58,7 +57,7 @@ export default function AnalyticsHeader({
           h-32
           w-32
           rounded-full
-          bg-violet-500/[0.05]
+          bg-blue-500/[0.04]
           blur-3xl
         "
       />
@@ -111,7 +110,7 @@ export default function AnalyticsHeader({
                 flex
                 items-center
                 gap-1.5
-                text-[10px]
+                text-[11px]
                 font-medium
                 text-slate-600
               "
@@ -128,7 +127,7 @@ export default function AnalyticsHeader({
 
             <span
               className="
-                text-[10px]
+                text-[11px]
                 font-medium
                 text-slate-400
               "
@@ -193,7 +192,7 @@ export default function AnalyticsHeader({
                     font-bold
                     tracking-tight
                     text-white
-                    sm:text-[28px]
+                    sm:text-3xl
                   "
                 >
                   Analytics
@@ -224,7 +223,7 @@ export default function AnalyticsHeader({
                 className="
                   mt-1
                   max-w-xl
-                  text-[11px]
+                  text-xs
                   leading-5
                   text-slate-500
                   sm:text-xs
@@ -265,8 +264,8 @@ export default function AnalyticsHeader({
               gap-2
               rounded-xl
               border
-              border-white/[0.07]
-              bg-white/[0.025]
+              border-[var(--panel-border)]
+              bg-[var(--panel-muted)]
               px-3.5
               text-xs
               font-medium
@@ -317,7 +316,7 @@ export default function AnalyticsHeader({
               overflow-hidden
               rounded-xl
               border
-              border-blue-400/20
+              border-blue-500/20
               bg-gradient-to-r
               from-blue-600
               to-blue-500
@@ -374,7 +373,7 @@ export default function AnalyticsHeader({
           h-px
           bg-gradient-to-r
           from-transparent
-          via-white/[0.06]
+          via-[var(--panel-border)]
           to-transparent
         "
       />

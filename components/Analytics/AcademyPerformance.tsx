@@ -173,9 +173,9 @@ export default function AcademyPerformance({
       value: `${results.averagePercentage.toFixed(1)}%`,
       percentage: clamp(results.averagePercentage),
       icon: Award,
-      iconBg: "bg-violet-500/10",
-      iconColor: "text-violet-400",
-      gradient: "from-violet-500 to-fuchsia-400",
+      iconBg: "bg-blue-500/10",
+      iconColor: "text-blue-400",
+      gradient: "from-blue-500 to-cyan-400",
     },
   ];
 
@@ -209,9 +209,9 @@ export default function AcademyPerformance({
         overflow-hidden
         rounded-[24px]
         border
-        border-slate-800/80
-        bg-[#07101f]
-        shadow-[0_20px_70px_rgba(0,0,0,0.28)]
+        border-[var(--panel-border)]
+        bg-[var(--panel)]
+        shadow-[0_16px_48px_rgba(15,23,42,0.08)]
       "
     >
       {/* =====================================================
@@ -227,7 +227,7 @@ export default function AcademyPerformance({
           h-80
           w-80
           rounded-full
-          bg-violet-600/10
+          bg-blue-600/10
           blur-[100px]
         "
       />
@@ -255,7 +255,7 @@ export default function AcademyPerformance({
           h-px
           bg-gradient-to-r
           from-transparent
-          via-violet-500
+          via-blue-500
           to-transparent
           opacity-80
         "
@@ -272,7 +272,7 @@ export default function AcademyPerformance({
           flex-col
           gap-6
           border-b
-          border-slate-800/70
+          border-[var(--panel-border)]
           px-6
           py-6
           sm:px-7
@@ -295,17 +295,17 @@ export default function AcademyPerformance({
               justify-center
               rounded-2xl
               border
-              border-violet-400/10
+              border-blue-500/15
               bg-gradient-to-br
-              from-violet-500/15
+              from-blue-500/15
               to-indigo-500/5
-              shadow-[0_0_30px_rgba(139,92,246,0.08)]
+              shadow-[0_0_24px_rgba(37,99,235,0.08)]
             "
           >
             <Activity
               size={21}
               strokeWidth={1.8}
-              className="text-violet-400"
+              className="text-blue-400"
             />
 
             <span
@@ -316,8 +316,8 @@ export default function AcademyPerformance({
                 h-2
                 w-2
                 rounded-full
-                bg-violet-400
-                shadow-[0_0_10px_rgba(167,139,250,0.8)]
+                bg-blue-400
+                shadow-[0_0_10px_rgba(96,165,250,0.7)]
               "
             />
           </div>
@@ -332,15 +332,15 @@ export default function AcademyPerformance({
                 className="
                   rounded-full
                   border
-                  border-violet-500/20
-                  bg-violet-500/10
+                  border-blue-500/20
+                  bg-blue-500/10
                   px-2
                   py-0.5
                   text-[9px]
                   font-semibold
                   uppercase
                   tracking-wider
-                  text-violet-300
+                  text-blue-400
                 "
               >
                 Live
@@ -362,8 +362,8 @@ export default function AcademyPerformance({
             gap-4
             rounded-2xl
             border
-            border-slate-800/70
-            bg-slate-950/30
+            border-[var(--panel-border)]
+            bg-[var(--panel-muted)]
             px-4
             py-3
           "
@@ -463,7 +463,7 @@ export default function AcademyPerformance({
             >
               <TrendingUp
                 size={15}
-                className="text-violet-300"
+                className="text-blue-400"
               />
             </div>
           </div>
@@ -487,14 +487,14 @@ export default function AcademyPerformance({
                 overflow-hidden
                 rounded-2xl
                 border
-                border-slate-800/80
-                bg-slate-950/35
+                border-[var(--panel-border)]
+                bg-[var(--panel-muted)]
                 p-5
                 transition-all
                 duration-300
                 hover:-translate-y-0.5
-                hover:border-slate-700
-                hover:bg-slate-950/60
+                hover:border-blue-500/25
+                hover:bg-[var(--panel)]
               "
             >
               {/* Card Glow */}
@@ -618,8 +618,8 @@ export default function AcademyPerformance({
             overflow-hidden
             rounded-2xl
             border
-            border-slate-800/70
-            bg-slate-950/30
+            border-[var(--panel-border)]
+            bg-[var(--panel-muted)]
             sm:grid-cols-2
             xl:grid-cols-4
           "
@@ -629,7 +629,7 @@ export default function AcademyPerformance({
           <div
             className="
               border-b
-              border-slate-800/60
+              border-[var(--panel-border)]
               p-4
               sm:border-r
               xl:border-b-0
@@ -676,7 +676,7 @@ export default function AcademyPerformance({
           <div
             className="
               border-b
-              border-slate-800/60
+              border-[var(--panel-border)]
               p-4
               xl:border-b-0
               xl:border-r
@@ -715,7 +715,7 @@ export default function AcademyPerformance({
           <div
             className="
               border-b
-              border-slate-800/60
+              border-[var(--panel-border)]
               p-4
               sm:border-b-0
               sm:border-r
@@ -757,7 +757,7 @@ export default function AcademyPerformance({
 
               <Award
                 size={14}
-                className="text-violet-400/70"
+                className="text-blue-400/70"
               />
             </div>
 
@@ -803,8 +803,8 @@ export default function AcademyPerformance({
           flex-col
           gap-3
           border-t
-          border-slate-800/60
-          bg-slate-950/20
+          border-[var(--panel-border)]
+          bg-[var(--panel-muted)]
           px-5
           py-4
           sm:flex-row

@@ -12,10 +12,12 @@ import {
   ArrowUpRight,
   BarChart3,
   BookOpen,
+  FileText,
   Settings,
   TrendingUp,
   School,
   AlertCircle,
+  Users,
 } from "lucide-react";
 
 type Stats = Awaited<ReturnType<typeof getDashboardStats>>;
@@ -125,6 +127,56 @@ const kpiCards: KpiCard[] = [
 ];
 
 const modules = [
+  {
+    title: "Students",
+    description: "Student records and profiles",
+    href: "/students",
+    icon: GraduationCap,
+    color: "text-blue-400",
+    bg: "bg-blue-500/12",
+    ring: "ring-blue-400/20",
+    hoverBorder: "hover:border-blue-400/30",
+  },
+  {
+    title: "Attendance",
+    description: "Daily attendance register",
+    href: "/attendance",
+    icon: CalendarCheck2,
+    color: "text-emerald-400",
+    bg: "bg-emerald-500/12",
+    ring: "ring-emerald-400/20",
+    hoverBorder: "hover:border-emerald-400/30",
+  },
+  {
+    title: "Fees",
+    description: "Collections and pending dues",
+    href: "/fees",
+    icon: Wallet,
+    color: "text-cyan-400",
+    bg: "bg-cyan-500/12",
+    ring: "ring-cyan-400/20",
+    hoverBorder: "hover:border-cyan-400/30",
+  },
+  {
+    title: "Teachers",
+    description: "Teacher directory and records",
+    href: "/teachers",
+    icon: Users,
+    color: "text-indigo-400",
+    bg: "bg-indigo-500/12",
+    ring: "ring-indigo-400/20",
+    hoverBorder: "hover:border-indigo-400/30",
+  },
+  {
+    title: "Reports",
+    description: "View and export academy reports",
+    href: "/reports",
+    icon: FileText,
+    color: "text-rose-400",
+    bg: "bg-rose-500/12",
+    ring: "ring-rose-400/20",
+    hoverBorder: "hover:border-rose-400/30",
+  },
   {
     title: "Admissions",
     description: "Register new students",
@@ -248,10 +300,13 @@ export default function DashboardCards() {
             </span>
           </div>
           <h1 className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-            Admin Dashboard
+            {greeting},{" "}
+            <span className="bg-gradient-to-r from-white via-cyan-100 to-cyan-300 bg-clip-text font-extrabold text-transparent">
+              Sir Saeed
+            </span>
           </h1>
           <p className="mt-1 text-sm text-slate-400">
-            {greeting}, Sir Saeed. Here&apos;s your academy at a glance.
+            Saeed Educational Academy — here&apos;s your academy at a glance.
           </p>
         </div>
 

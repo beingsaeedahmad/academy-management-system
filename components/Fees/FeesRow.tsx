@@ -10,10 +10,12 @@ import {
 interface Props {
   fee: StudentFee;
   onCollect: (fee: StudentFee, amount: number) => void;
+  onMarkUnpaid: (fee: StudentFee) => void;
 }
 
-export default function FeesRow({ fee, onCollect }: Props) {
+export default function FeesRow({ fee, onCollect, onMarkUnpaid }: Props) {
   const remaining = calculateRemaining(fee.totalFee, fee.paidAmount);
+  const isPaid = fee.status === "Paid" && fee.paidAmount > 0;
 
   const monthName = new Date(fee.year, fee.month - 1).toLocaleString(
     "default",
@@ -111,17 +113,22 @@ export default function FeesRow({ fee, onCollect }: Props) {
         <button
           type="button"
           onClick={() => {
-            if (remaining <= 0) return;
-            onCollect(fee, remaining);
+            if (isPaid) {
+              onMarkUnpaid(fee);
+            } else if (remaining > 0) {
+              onCollect(fee, remaining);
+            }
           }}
-          disabled={remaining <= 0}
+          disabled={!isPaid && remaining <= 0}
           className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all ${
-            remaining > 0
-              ? "bg-blue-600 text-white shadow-[0_4px_14px_rgba(37,99,235,0.35)] hover:bg-blue-500"
-              : "cursor-not-allowed border border-white/[0.06] bg-slate-900/60 text-slate-500"
+            isPaid
+              ? "border border-amber-500/25 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20"
+              : remaining > 0
+                ? "bg-blue-600 text-white shadow-[0_4px_14px_rgba(37,99,235,0.35)] hover:bg-blue-500"
+                : "cursor-not-allowed border border-white/[0.06] bg-slate-900/60 text-slate-500"
           }`}
         >
-          {remaining > 0 ? "Collect" : "Settled"}
+          {isPaid ? "Unpaid" : remaining > 0 ? "Collect" : "Settled"}
         </button>
       </td>
     </tr>

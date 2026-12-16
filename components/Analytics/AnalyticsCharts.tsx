@@ -103,8 +103,8 @@ function EmptyChart({
         rounded-2xl
         border
         border-dashed
-        border-slate-800
-        bg-slate-950/30
+        border-[var(--panel-border)]
+        bg-[var(--panel-muted)]
       "
     >
       <div className="text-center">
@@ -118,8 +118,8 @@ function EmptyChart({
             justify-center
             rounded-2xl
             border
-            border-slate-800
-            bg-slate-900
+            border-[var(--panel-border)]
+            bg-[var(--panel)]
           "
         >
           <Icon
@@ -174,7 +174,7 @@ function ChartHeader({
             justify-center
             rounded-2xl
             border
-            border-white/5
+            border-[var(--panel-border)]
             ${iconBg}
           `}
         >
@@ -186,12 +186,12 @@ function ChartHeader({
 
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h2 className="truncate text-sm font-semibold text-white">
+            <h2 className="truncate text-base font-semibold text-white">
               {title}
             </h2>
           </div>
 
-          <p className="mt-1 truncate text-[11px] text-slate-500">
+          <p className="mt-1 truncate text-xs text-slate-500">
             {subtitle}
           </p>
         </div>
@@ -363,7 +363,7 @@ export default function AnalyticsCharts({
       ? "text-cyan-400 border-cyan-500/20 bg-cyan-500/5"
       : safeAverage >= 40
       ? "text-amber-400 border-amber-500/20 bg-amber-500/5"
-      : "text-fuchsia-400 border-fuchsia-500/20 bg-fuchsia-500/5";
+      : "text-rose-400 border-rose-500/20 bg-rose-500/5";
 
   return (
     <div className="grid gap-5 xl:grid-cols-2">
@@ -379,10 +379,10 @@ export default function AnalyticsCharts({
           overflow-hidden
           rounded-[24px]
           border
-          border-slate-800/80
-          bg-[#071121]
+          border-[var(--panel-border)]
+          bg-[var(--panel)]
           p-5
-          shadow-[0_20px_60px_rgba(0,0,0,0.18)]
+          shadow-[0_12px_36px_rgba(15,23,42,0.06)]
           transition-all
           duration-300
           hover:border-cyan-500/20
@@ -448,8 +448,8 @@ export default function AnalyticsCharts({
                 className="
                   rounded-2xl
                   border
-                  border-slate-800/70
-                  bg-slate-950/40
+                  border-[var(--panel-border)]
+                  bg-[var(--panel-muted)]
                   p-3.5
                 "
               >
@@ -472,8 +472,8 @@ export default function AnalyticsCharts({
                 className="
                   rounded-2xl
                   border
-                  border-slate-800/70
-                  bg-slate-950/40
+                  border-[var(--panel-border)]
+                  bg-[var(--panel-muted)]
                   p-3.5
                 "
               >
@@ -500,8 +500,8 @@ export default function AnalyticsCharts({
                 overflow-hidden
                 rounded-2xl
                 border
-                border-slate-800/70
-                bg-[#050d1c]
+                border-[var(--panel-border)]
+                bg-[var(--panel-muted)]
                 p-4
               "
             >
@@ -516,7 +516,7 @@ export default function AnalyticsCharts({
                     className="
                       border-t
                       border-dashed
-                      border-slate-800/70
+                      border-[var(--chart-grid)]
                     "
                   />
                 ))}
@@ -561,8 +561,8 @@ export default function AnalyticsCharts({
                             whitespace-nowrap
                             rounded-xl
                             border
-                            border-cyan-500/20
-                            bg-slate-950
+                            border-[var(--panel-border)]
+                            bg-[var(--panel)]
                             px-3
                             py-2
                             text-[10px]
@@ -682,10 +682,10 @@ export default function AnalyticsCharts({
           overflow-hidden
           rounded-[24px]
           border
-          border-slate-800/80
-          bg-[#071121]
+          border-[var(--panel-border)]
+          bg-[var(--panel)]
           p-5
-          shadow-[0_20px_60px_rgba(0,0,0,0.18)]
+          shadow-[0_12px_36px_rgba(15,23,42,0.06)]
           transition-all
           duration-300
           hover:border-emerald-500/20
@@ -744,7 +744,7 @@ export default function AnalyticsCharts({
           <>
             {/* Attendance summary */}
 
-            <div className="mb-5 flex items-center justify-between rounded-2xl border border-slate-800/70 bg-slate-950/40 p-4">
+            <div className="mb-5 flex items-center justify-between rounded-2xl border border-[var(--panel-border)] bg-[var(--panel-muted)] p-4">
               <div>
                 <p className="text-[10px] uppercase tracking-wider text-slate-500">
                   Overall Present Rate
@@ -834,13 +834,13 @@ export default function AnalyticsCharts({
                       className="
                         rounded-2xl
                         border
-                        border-slate-800/60
-                        bg-slate-950/30
+                        border-[var(--panel-border)]
+                        bg-[var(--panel-muted)]
                         p-4
                         transition-all
                         duration-300
                         hover:border-emerald-500/10
-                        hover:bg-slate-950/50
+                        hover:bg-[var(--panel)]
                       "
                     >
                       <div className="mb-3 flex items-center justify-between">
@@ -953,13 +953,13 @@ export default function AnalyticsCharts({
           overflow-hidden
           rounded-[24px]
           border
-          border-slate-800/80
-          bg-[#071121]
+          border-[var(--panel-border)]
+          bg-[var(--panel)]
           p-5
-          shadow-[0_20px_60px_rgba(0,0,0,0.18)]
+          shadow-[0_12px_36px_rgba(15,23,42,0.06)]
           transition-all
           duration-300
-          hover:border-violet-500/20
+          hover:border-blue-500/20
         "
       >
         <div
@@ -971,7 +971,7 @@ export default function AnalyticsCharts({
             h-56
             w-56
             rounded-full
-            bg-violet-500/5
+            bg-blue-500/5
             blur-3xl
           "
         />
@@ -987,7 +987,7 @@ export default function AnalyticsCharts({
             -translate-x-1/2
             bg-gradient-to-r
             from-transparent
-            via-violet-400/60
+            via-blue-400/60
             to-transparent
           "
         />
@@ -996,13 +996,13 @@ export default function AnalyticsCharts({
           icon={Users}
           title="Class Distribution"
           subtitle="Student population by class"
-          iconClass="text-violet-400"
-          iconBg="bg-violet-500/10"
+          iconClass="text-blue-400"
+          iconBg="bg-blue-500/10"
           badge="Overview"
           badgeClass="
-            border-violet-500/15
-            bg-violet-500/5
-            text-violet-400
+            border-blue-500/15
+            bg-blue-500/5
+            text-blue-400
           "
         />
 
@@ -1015,12 +1015,12 @@ export default function AnalyticsCharts({
           <>
             {/* Total */}
 
-            <div className="mb-5 flex items-center justify-between rounded-2xl border border-slate-800/70 bg-slate-950/40 p-4">
+            <div className="mb-5 flex items-center justify-between rounded-2xl border border-[var(--panel-border)] bg-[var(--panel-muted)] p-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-500/10">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/10">
                   <GraduationCap
                     size={17}
-                    className="text-violet-400"
+                    className="text-blue-400"
                   />
                 </div>
 
@@ -1079,8 +1079,8 @@ export default function AnalyticsCharts({
                           p-2.5
                           transition-all
                           duration-300
-                          hover:border-violet-500/10
-                          hover:bg-slate-950/30
+                          hover:border-blue-500/10
+                          hover:bg-[var(--panel-muted)]
                         "
                       >
                         <div className="mb-2 flex items-center justify-between gap-3">
@@ -1137,10 +1137,10 @@ export default function AnalyticsCharts({
                               h-full
                               rounded-full
                               bg-gradient-to-r
-                              from-violet-600
-                              via-violet-500
-                              to-fuchsia-400
-                              shadow-[0_0_15px_rgba(139,92,246,0.18)]
+                              from-blue-600
+                              via-blue-500
+                              to-cyan-400
+                              shadow-[0_0_15px_rgba(59,130,246,0.16)]
                               transition-all
                               duration-700
                             "
@@ -1158,13 +1158,13 @@ export default function AnalyticsCharts({
                 )}
             </div>
 
-            <div className="mt-4 flex items-center justify-between border-t border-slate-800/60 pt-4">
+            <div className="mt-4 flex items-center justify-between border-t border-[var(--panel-border)] pt-4">
               <span className="text-[10px] text-slate-600">
                 Student distribution
               </span>
 
-              <div className="flex items-center gap-1.5 text-[10px] text-violet-400">
-                <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
+              <div className="flex items-center gap-1.5 text-[10px] text-blue-400">
+                <span className="h-1.5 w-1.5 rounded-full bg-blue-400" />
                 By class
                 <ChevronRight
                   size={11}
@@ -1186,13 +1186,13 @@ export default function AnalyticsCharts({
           overflow-hidden
           rounded-[24px]
           border
-          border-slate-800/80
-          bg-[#071121]
+          border-[var(--panel-border)]
+          bg-[var(--panel)]
           p-5
-          shadow-[0_20px_60px_rgba(0,0,0,0.18)]
+          shadow-[0_12px_36px_rgba(15,23,42,0.06)]
           transition-all
           duration-300
-          hover:border-fuchsia-500/20
+          hover:border-blue-500/20
         "
       >
         <div
@@ -1204,7 +1204,7 @@ export default function AnalyticsCharts({
             h-56
             w-56
             rounded-full
-            bg-fuchsia-500/5
+            bg-blue-500/5
             blur-3xl
           "
         />
@@ -1220,7 +1220,7 @@ export default function AnalyticsCharts({
             -translate-x-1/2
             bg-gradient-to-r
             from-transparent
-            via-fuchsia-400/60
+            via-blue-400/60
             to-transparent
           "
         />
@@ -1229,13 +1229,13 @@ export default function AnalyticsCharts({
           icon={BarChart3}
           title="Results Performance"
           subtitle="Overall academic performance"
-          iconClass="text-fuchsia-400"
-          iconBg="bg-fuchsia-500/10"
+          iconClass="text-blue-400"
+          iconBg="bg-blue-500/10"
           badge="Academic"
           badgeClass="
-            border-fuchsia-500/15
-            bg-fuchsia-500/5
-            text-fuchsia-400
+            border-blue-500/15
+            bg-blue-500/5
+            text-blue-400
           "
         />
 
@@ -1253,7 +1253,7 @@ export default function AnalyticsCharts({
                   absolute
                   inset-[-18px]
                   rounded-full
-                  bg-fuchsia-500/5
+                  bg-blue-500/5
                   blur-2xl
                 "
               />
@@ -1272,8 +1272,8 @@ export default function AnalyticsCharts({
                 "
                 style={{
                   background: `conic-gradient(
-                    rgb(217 70 239) ${safeAverage}%,
-                    rgb(30 41 59) 0
+                    rgb(59 130 246) ${safeAverage}%,
+                    var(--chart-grid) 0
                   )`,
                 }}
               >
@@ -1284,7 +1284,7 @@ export default function AnalyticsCharts({
                     absolute
                     inset-[5px]
                     rounded-full
-                    bg-[#071121]
+                    bg-[var(--panel)]
                   "
                 />
 
@@ -1302,8 +1302,8 @@ export default function AnalyticsCharts({
                     justify-center
                     rounded-full
                     border
-                    border-slate-800/70
-                    bg-[#050d1c]
+                    border-[var(--panel-border)]
+                    bg-[var(--panel-muted)]
                     shadow-inner
                   "
                 >
@@ -1319,9 +1319,9 @@ export default function AnalyticsCharts({
                   </span>
 
                   <div className="mt-3 flex items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 rounded-full bg-fuchsia-400 shadow-[0_0_8px_rgba(217,70,239,0.8)]" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-blue-400 shadow-[0_0_8px_rgba(59,130,246,0.7)]" />
 
-                    <span className="text-[9px] text-fuchsia-400">
+                    <span className="text-[9px] text-blue-400">
                       Academic
                     </span>
                   </div>
@@ -1338,8 +1338,8 @@ export default function AnalyticsCharts({
               className="
                 rounded-2xl
                 border
-                border-slate-800/70
-                bg-slate-950/40
+                border-[var(--panel-border)]
+                bg-[var(--panel-muted)]
                 p-4
               "
             >
@@ -1350,7 +1350,7 @@ export default function AnalyticsCharts({
 
                 <CheckCircle2
                   size={15}
-                  className="text-fuchsia-400"
+                  className="text-blue-400"
                 />
               </div>
 
@@ -1384,8 +1384,8 @@ export default function AnalyticsCharts({
               className="
                 rounded-2xl
                 border
-                border-slate-800/70
-                bg-slate-950/40
+                border-[var(--panel-border)]
+                bg-[var(--panel-muted)]
                 p-4
               "
             >
@@ -1408,10 +1408,10 @@ export default function AnalyticsCharts({
                     h-full
                     rounded-full
                     bg-gradient-to-r
-                    from-violet-600
-                    via-fuchsia-500
-                    to-pink-400
-                    shadow-[0_0_15px_rgba(217,70,239,0.3)]
+                    from-blue-600
+                    via-blue-500
+                    to-cyan-400
+                    shadow-[0_0_15px_rgba(59,130,246,0.22)]
                     transition-all
                     duration-700
                   "
@@ -1432,11 +1432,11 @@ export default function AnalyticsCharts({
 
             {/* Bottom insight */}
 
-            <div className="flex items-center gap-3 rounded-2xl border border-fuchsia-500/10 bg-fuchsia-500/[0.03] p-4">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-fuchsia-500/10">
+            <div className="flex items-center gap-3 rounded-2xl border border-blue-500/10 bg-blue-500/[0.03] p-4">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/10">
                 <Activity
                   size={16}
-                  className="text-fuchsia-400"
+                  className="text-blue-400"
                 />
               </div>
 
@@ -1453,13 +1453,13 @@ export default function AnalyticsCharts({
           </div>
         </div>
 
-        <div className="mt-2 flex items-center justify-between border-t border-slate-800/60 pt-4">
+        <div className="mt-2 flex items-center justify-between border-t border-[var(--panel-border)] pt-4">
           <span className="text-[10px] text-slate-600">
             Academic performance
           </span>
 
-          <span className="flex items-center gap-1.5 text-[10px] font-medium text-fuchsia-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-fuchsia-400" />
+          <span className="flex items-center gap-1.5 text-[10px] font-medium text-blue-400">
+            <span className="h-1.5 w-1.5 rounded-full bg-blue-400" />
             {resultStatus}
           </span>
         </div>

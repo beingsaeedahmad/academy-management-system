@@ -5,6 +5,7 @@ import { Wallet } from "lucide-react";
 
 import FeesRow from "./FeesRow";
 import FeeConfirmationModal from "./FeeConfirmationModal";
+import FeeUnpaidConfirmationModal from "./FeeUnpaidConfirmationModal";
 import { FeeFilterType, StudentFee } from "./feesTypes";
 
 interface Props {
@@ -12,7 +13,12 @@ interface Props {
   loading?: boolean;
   filter: FeeFilterType;
   monthLabel: string;
-  onPayment: (id: string, amount: number) => void | Promise<void>;
+  onPayment: (
+    id: string,
+    amount: number,
+    paymentDate: string
+  ) => void | Promise<void>;
+  onMarkUnpaid: (id: string) => void | Promise<void>;
 }
 
 const headers = [
@@ -41,10 +47,15 @@ export default function FeesTable({
   filter,
   monthLabel,
   onPayment,
+  onMarkUnpaid,
 }: Props) {
   const [selectedFee, setSelectedFee] = useState<StudentFee | null>(null);
+  const [selectedFeeToMarkUnpaid, setSelectedFeeToMarkUnpaid] =
+    useState<StudentFee | null>(null);
   const [remainingAmount, setRemainingAmount] = useState(0);
+  const [paymentDate, setPaymentDate] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [undoing, setUndoing] = useState(false);
 
   const monthName = selectedFee
     ? new Date(selectedFee.year, selectedFee.month - 1).toLocaleString(
@@ -54,6 +65,16 @@ export default function FeesTable({
           year: "numeric",
         }
       )
+    : "";
+
+  const unpaidMonthName = selectedFeeToMarkUnpaid
+    ? new Date(
+        selectedFeeToMarkUnpaid.year,
+        selectedFeeToMarkUnpaid.month - 1
+      ).toLocaleString("default", {
+        month: "long",
+        year: "numeric",
+      })
     : "";
 
   return (
@@ -115,9 +136,17 @@ export default function FeesTable({
                   <FeesRow
                     key={fee.id}
                     fee={fee}
+                    onMarkUnpaid={setSelectedFeeToMarkUnpaid}
                     onCollect={(targetFee, amount) => {
                       setSelectedFee(targetFee);
                       setRemainingAmount(amount);
+                      const today = new Date();
+                      const localDate = new Date(
+                        today.getTime() - today.getTimezoneOffset() * 60_000
+                      )
+                        .toISOString()
+                        .slice(0, 10);
+                      setPaymentDate(localDate);
                     }}
                   />
                 ))
@@ -158,21 +187,48 @@ export default function FeesTable({
         studentName={selectedFee?.name ?? ""}
         month={monthName}
         amount={remainingAmount}
+        paymentDate={paymentDate}
+        onPaymentDateChange={setPaymentDate}
         onClose={() => {
           if (submitting) return;
           setSelectedFee(null);
           setRemainingAmount(0);
+          setPaymentDate("");
         }}
         onConfirm={async () => {
-          if (!selectedFee) return;
+          if (!selectedFee || !paymentDate) return;
           setSubmitting(true);
 
           try {
-            await onPayment(selectedFee.id, remainingAmount);
+            await onPayment(selectedFee.id, remainingAmount, paymentDate);
             setSelectedFee(null);
             setRemainingAmount(0);
+            setPaymentDate("");
           } finally {
             setSubmitting(false);
+          }
+        }}
+      />
+
+      <FeeUnpaidConfirmationModal
+        open={selectedFeeToMarkUnpaid !== null}
+        loading={undoing}
+        studentName={selectedFeeToMarkUnpaid?.name ?? ""}
+        month={unpaidMonthName}
+        amount={selectedFeeToMarkUnpaid?.paidAmount ?? 0}
+        onClose={() => {
+          if (!undoing) {
+            setSelectedFeeToMarkUnpaid(null);
+          }
+        }}
+        onConfirm={async () => {
+          if (!selectedFeeToMarkUnpaid) return;
+          setUndoing(true);
+          try {
+            await onMarkUnpaid(selectedFeeToMarkUnpaid.id);
+            setSelectedFeeToMarkUnpaid(null);
+          } finally {
+            setUndoing(false);
           }
         }}
       />

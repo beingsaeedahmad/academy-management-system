@@ -1,10 +1,5 @@
-import AppShell from "@/components/Layout/AppShell";
-import Hero from "@/components/Hero/Hero";
+import AcademyLandingPage from "@/components/Landing/AcademyLandingPage";
 
 export default function Home() {
-  return (
-    <AppShell>
-      <Hero />
-    </AppShell>
-  );
+  return <AcademyLandingPage />;
 }

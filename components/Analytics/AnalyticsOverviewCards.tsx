@@ -91,9 +91,9 @@ const cards = [
     subtitle: "Current month total",
     href: "/fees",
     icon: Receipt,
-    iconBg: "bg-violet-500/10",
-    iconColor: "text-violet-400",
-    accent: "from-violet-500 to-purple-500",
+    iconBg: "bg-blue-500/10",
+    iconColor: "text-blue-400",
+    accent: "from-blue-500 to-indigo-500",
     glow:
       "group-hover:shadow-[0_8px_32px_rgba(139,92,246,0.12)]",
   },
@@ -130,9 +130,9 @@ const cards = [
     subtitle: "Students with pending fees",
     href: "/fees",
     icon: UserRoundX,
-    iconBg: "bg-orange-500/10",
-    iconColor: "text-orange-400",
-    accent: "from-orange-500 to-amber-500",
+    iconBg: "bg-rose-500/10",
+    iconColor: "text-rose-400",
+    accent: "from-rose-500 to-amber-500",
     glow:
       "group-hover:shadow-[0_8px_32px_rgba(249,115,22,0.12)]",
   },
@@ -270,7 +270,7 @@ function getStatus(
     return overview.feeDefaulters > 0
       ? {
           label: "Attention",
-          className: "text-orange-400",
+          className: "text-amber-400",
         }
       : {
           label: "All clear",
@@ -396,7 +396,7 @@ export default function AnalyticsOverviewCards({
           <Link
             key={card.key}
             href={card.href}
-            className="block h-full"
+            className="block h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)]"
           >
             <article
               className={`
@@ -406,17 +406,14 @@ export default function AnalyticsOverviewCards({
                 overflow-hidden
                 rounded-2xl
                 border
-                border-slate-800/80
-                bg-gradient-to-br
-                from-slate-900/70
-                via-slate-900/50
-                to-slate-950/70
+                border-[var(--panel-border)]
+                bg-[var(--panel)]
                 p-5
-                backdrop-blur-xl
+                shadow-[0_8px_24px_rgba(15,23,42,0.06)]
                 transition-all
                 duration-300
                 hover:-translate-y-1
-                hover:border-slate-700/80
+                hover:border-blue-500/30
                 ${card.glow}
                 cursor-pointer
               `}

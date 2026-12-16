@@ -39,7 +39,7 @@ const menu: NavGroup[] = [
   {
     title: "Overview",
     items: [
-      { icon: LayoutDashboard, title: "Dashboard", href: "/" },
+      { icon: LayoutDashboard, title: "Dashboard", href: "/dashboard" },
       { icon: ClipboardPenLine, title: "Admissions", href: "/admissions" },
       { icon: GraduationCap, title: "Students", href: "/students" },
     ],
@@ -65,7 +65,7 @@ const menu: NavGroup[] = [
 ];
 
 function isActive(pathname: string, href: string) {
-  if (href === "/") return pathname === "/" || pathname === "/dashboard";
+  if (href === "/dashboard") return pathname === "/dashboard";
   return pathname.startsWith(href);
 }
 
@@ -148,7 +148,7 @@ export default function Sidebar() {
             collapsed ? "justify-center" : "justify-center md:justify-between"
           } gap-2.5`}
         >
-          <Link href="/" className="flex min-w-0 items-center gap-3 group">
+          <Link href="/dashboard" className="flex min-w-0 items-center gap-3 group">
             <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f2c15d] text-sm font-bold tracking-wider text-[#173b63] ring-1 ring-inset ring-white/20 shadow-sm transition-transform duration-200 group-hover:scale-105">
               SA
             </div>

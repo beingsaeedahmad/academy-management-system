@@ -10,6 +10,7 @@ import {
 } from "./feesUtils";
 import {
   getFees,
+  markFeeUnpaid,
   updateFeePayment,
   type FeeWithStudent,
 } from "@/actions/feeActions";
@@ -138,12 +139,25 @@ export default function useFees(selectedStudentId?: string | null) {
     });
   }, [scopedFees, filter]);
 
-  async function updatePayment(id: string, amount: number) {
+  async function updatePayment(
+    id: string,
+    amount: number,
+    paymentDate: string
+  ) {
     try {
-      await updateFeePayment(id, amount);
+      await updateFeePayment(id, amount, paymentDate);
       await loadFees(selectedMonth, selectedYear);
     } catch (error) {
       console.error("UPDATE PAYMENT ERROR:", error);
+    }
+  }
+
+  async function markUnpaid(id: string) {
+    try {
+      await markFeeUnpaid(id);
+      await loadFees(selectedMonth, selectedYear);
+    } catch (error) {
+      console.error("MARK FEE UNPAID ERROR:", error);
     }
   }
 
@@ -164,6 +178,7 @@ export default function useFees(selectedStudentId?: string | null) {
     selectedYear,
     setSelectedYear,
     updatePayment,
+    markUnpaid,
     reload: () => loadFees(selectedMonth, selectedYear),
   };
 }

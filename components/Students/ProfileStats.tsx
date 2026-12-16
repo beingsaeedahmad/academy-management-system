@@ -21,11 +21,7 @@ export default function ProfileStats({
   attendancePercentage,
 }: Props) {
   const formatCurrency = (amount: number) =>
-    new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-      maximumFractionDigits: 0,
-    }).format(amount);
+    `Rs. ${Math.round(amount).toLocaleString()}`;
 
   return (
     <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">

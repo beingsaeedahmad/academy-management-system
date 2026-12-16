@@ -37,6 +37,7 @@ export default function FeesPageContent() {
     selectedYear,
     setSelectedYear,
     updatePayment,
+    markUnpaid,
     reload,
   } = useFees(selectedStudentId);
 
@@ -218,6 +219,7 @@ export default function FeesPageContent() {
           filter={filter}
           monthLabel={monthLabel}
           onPayment={updatePayment}
+          onMarkUnpaid={markUnpaid}
         />
       </div>
     </div>

@@ -16,7 +16,7 @@ type AnalyticsData = Awaited<
 
 function AnalyticsSkeleton() {
   return (
-    <div className="space-y-5 animate-pulse">
+    <div className="animate-pulse space-y-6">
       {/* Overview Cards */}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -27,8 +27,8 @@ function AnalyticsSkeleton() {
               h-36
               rounded-2xl
               border
-              border-slate-800
-              bg-slate-900/40
+              border-[var(--panel-border)]
+              bg-[var(--panel)]
             "
           />
         ))}
@@ -44,8 +44,8 @@ function AnalyticsSkeleton() {
               h-80
               rounded-2xl
               border
-              border-slate-800
-              bg-slate-900/40
+              border-[var(--panel-border)]
+              bg-[var(--panel)]
             "
           />
         ))}
@@ -58,8 +58,8 @@ function AnalyticsSkeleton() {
           h-72
           rounded-2xl
           border
-          border-slate-800
-          bg-slate-900/40
+          border-[var(--panel-border)]
+          bg-[var(--panel)]
         "
       />
     </div>
@@ -80,8 +80,9 @@ function AnalyticsError({
         justify-center
         rounded-2xl
         border
-        border-red-500/10
-        bg-slate-900/40
+        border-[var(--panel-border)]
+        bg-[var(--panel)]
+        shadow-sm
         p-6
       "
     >
@@ -104,11 +105,11 @@ function AnalyticsError({
           />
         </div>
 
-        <h3 className="mt-4 text-sm font-semibold text-white">
+        <h3 className="mt-4 text-base font-semibold text-white">
           Unable to load analytics
         </h3>
 
-        <p className="mt-2 text-xs leading-5 text-slate-500">
+        <p className="mt-2 text-sm leading-6 text-slate-500">
           Something went wrong while loading academy
           analytics. Please try again.
         </p>
@@ -191,7 +192,7 @@ export default function AnalyticsPage() {
         lg:px-8
       "
     >
-      <div className="mx-auto max-w-[1600px] space-y-6">
+      <div className="mx-auto max-w-[1600px]       space-y-6">
 
         {/* =====================================================
             HEADER
@@ -225,60 +226,94 @@ export default function AnalyticsPage() {
         {!loading &&
           !error &&
           data && (
-            <div className="space-y-5">
+            <div className="space-y-7">
 
               {/* =================================================
                   OVERVIEW CARDS
               ================================================== */}
 
-              <AnalyticsOverviewCards
-                overview={{
-                  ...data.overview,
+              <section
+                aria-labelledby="analytics-overview-heading"
+                className="space-y-4"
+              >
+                <div>
+                  <h2
+                    id="analytics-overview-heading"
+                    className="text-lg font-semibold tracking-tight text-white"
+                  >
+                    Academy at a glance
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Key indicators across enrollment, attendance, and fees.
+                  </p>
+                </div>
 
-                  /*
-                   * New Analytics Cards
-                   *
-                   * All four values are coming directly
-                   * from the overview object returned by
-                   * analyticsActions.ts.
-                   */
+                <AnalyticsOverviewCards
+                  overview={{
+                    ...data.overview,
 
-                  totalFees:
-                    data.overview.totalFees,
+                    /*
+                     * New Analytics Cards
+                     *
+                     * All four values are coming directly
+                     * from the overview object returned by
+                     * analyticsActions.ts.
+                     */
 
-                  presentAttendance:
-                    data.overview.presentAttendance,
+                    totalFees:
+                      data.overview.totalFees,
 
-                  absentAttendance:
-                    data.overview.absentAttendance,
+                    presentAttendance:
+                      data.overview.presentAttendance,
 
-                  feeDefaulters:
-                    data.overview.feeDefaulters,
-                }}
-              />
+                    absentAttendance:
+                      data.overview.absentAttendance,
+
+                    feeDefaulters:
+                      data.overview.feeDefaulters,
+                  }}
+                />
+              </section>
 
               {/* =================================================
                   CHARTS
               ================================================== */}
 
-              <AnalyticsCharts
-                monthlyFees={
-                  data.monthlyFees
-                }
+              <section
+                aria-labelledby="analytics-trends-heading"
+                className="space-y-4"
+              >
+                <div>
+                  <h2
+                    id="analytics-trends-heading"
+                    className="text-lg font-semibold tracking-tight text-white"
+                  >
+                    Performance trends
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Explore fee collection, attendance, class distribution, and results.
+                  </p>
+                </div>
 
-                monthlyAttendance={
-                  data.monthlyAttendance
-                }
+                <AnalyticsCharts
+                  monthlyFees={
+                    data.monthlyFees
+                  }
 
-                classDistribution={
-                  data.classDistribution
-                }
+                  monthlyAttendance={
+                    data.monthlyAttendance
+                  }
 
-                averageResult={
-                  data.results
-                    .averagePercentage
-                }
-              />
+                  classDistribution={
+                    data.classDistribution
+                  }
+
+                  averageResult={
+                    data.results
+                      .averagePercentage
+                  }
+                />
+              </section>
 
               {/* =================================================
                   ACADEMY PERFORMANCE

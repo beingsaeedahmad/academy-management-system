@@ -31,6 +31,8 @@ export default function StudentProfile({
   const admissionDate = new Date(student.admissionDate);
   const admYear = admissionDate.getFullYear();
   const admMonth = admissionDate.getMonth() + 1;
+  const statusLabel = student.status ?? "Active";
+  const isActive = statusLabel.toLowerCase() === "active";
 
   const fees = (student.fees ?? []).filter(
     (fee) => fee.year > admYear || (fee.year === admYear && fee.month >= admMonth)
@@ -67,8 +69,8 @@ export default function StudentProfile({
       : 0;
 
   return (
-    <main className="min-h-screen bg-[#020617] text-white">
-      <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">
+    <main className="min-h-full bg-transparent text-[var(--foreground)]">
+      <div className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8">
 
         {/* =========================================================
             HEADER
@@ -76,19 +78,22 @@ export default function StudentProfile({
         <div className="mb-7 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
 
           <div className="flex items-center gap-4">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10 shadow-[0_0_25px_rgba(59,130,246,0.08)]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-blue-500/20 bg-blue-500/10 shadow-[0_8px_24px_rgba(37,99,235,0.10)]">
               <GraduationCap
-                size={22}
+                size={24}
                 className="text-blue-400"
               />
             </div>
 
             <div>
-              <h1 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-blue-500">
+                Academy / Students
+              </p>
+              <h1 className="mt-1 text-xl font-bold tracking-tight text-white sm:text-2xl">
                 Student Profile
               </h1>
 
-              <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
+              <p className="mt-1 text-xs text-slate-500 sm:text-sm">
                 Student overview & academic information
               </p>
             </div>
@@ -241,20 +246,18 @@ export default function StudentProfile({
             overflow-hidden
             rounded-[28px]
             border
-            border-slate-800/80
-            bg-gradient-to-br
-            from-slate-900
-            via-slate-900/95
-            to-[#07152d]
+            border-[var(--panel-border)]
+            bg-[var(--panel)]
             p-6
-            shadow-[0_20px_70px_rgba(0,0,0,0.25)]
+            shadow-[0_20px_70px_rgba(15,23,42,0.10)]
             sm:p-8
           "
         >
 
           {/* Glow */}
           <div className="pointer-events-none absolute -left-24 -top-24 h-64 w-64 rounded-full bg-blue-500/10 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-32 right-10 h-72 w-72 rounded-full bg-cyan-500/5 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-32 right-10 h-72 w-72 rounded-full bg-indigo-500/[0.07] blur-3xl" />
+          <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-blue-500/50 to-transparent" />
 
           {/* Subtle grid */}
           <div
@@ -320,7 +323,11 @@ export default function StudentProfile({
                 )}
 
                 {/* Active indicator */}
-                <span className="absolute -bottom-1.5 -right-1.5 flex h-6 w-6 items-center justify-center rounded-full border-4 border-[#081225] bg-emerald-500">
+                <span
+                  className={`absolute -bottom-1.5 -right-1.5 flex h-6 w-6 items-center justify-center rounded-full border-4 border-[var(--panel)] ${
+                    isActive ? "bg-emerald-500" : "bg-slate-400"
+                  }`}
+                >
                   <span className="h-2 w-2 rounded-full bg-white" />
                 </span>
 
@@ -330,12 +337,18 @@ export default function StudentProfile({
               <div className="min-w-0">
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <h2 className="truncate text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                  <h2 className="truncate text-2xl font-bold tracking-tight text-white sm:text-4xl">
                     {student.name}
                   </h2>
 
-                  <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-400">
-                    {student.status ?? "Active"}
+                  <span
+                    className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider ${
+                      isActive
+                        ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
+                        : "border-slate-500/20 bg-slate-500/10 text-slate-500"
+                    }`}
+                  >
+                    {statusLabel}
                   </span>
                 </div>
 
@@ -366,11 +379,10 @@ export default function StudentProfile({
               className="
                 min-w-[230px]
                 rounded-2xl
-                border
-                border-slate-800
-                bg-slate-950/40
+                border border-[var(--panel-border)]
+                bg-[var(--background)]
                 p-4
-                backdrop-blur-xl
+                shadow-sm
               "
             >
               <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-600">
@@ -422,11 +434,11 @@ export default function StudentProfile({
         ========================================================= */}
         <div className="grid gap-6 lg:grid-cols-2">
 
-          <div className="overflow-hidden rounded-[24px] border border-slate-800/80 bg-slate-900/70 shadow-[0_15px_50px_rgba(0,0,0,0.18)] backdrop-blur-xl transition-all duration-300 hover:border-slate-700">
+          <div className="transition-all duration-300 hover:-translate-y-0.5">
             <PersonalInformation student={student} />
           </div>
 
-          <div className="overflow-hidden rounded-[24px] border border-slate-800/80 bg-slate-900/70 shadow-[0_15px_50px_rgba(0,0,0,0.18)] backdrop-blur-xl transition-all duration-300 hover:border-slate-700">
+          <div className="transition-all duration-300 hover:-translate-y-0.5">
             <FeeOverview
               student={student}
               totalFee={totalFee}
@@ -440,7 +452,7 @@ export default function StudentProfile({
         {/* =========================================================
             ATTENDANCE
         ========================================================= */}
-        <div className="mt-6 overflow-hidden rounded-[24px] border border-slate-800/80 bg-slate-900/70 shadow-[0_15px_50px_rgba(0,0,0,0.18)] backdrop-blur-xl transition-all duration-300 hover:border-slate-700">
+        <div className="mt-6 transition-all duration-300 hover:-translate-y-0.5">
           <AttendanceHistory
             student={student}
             present={present}

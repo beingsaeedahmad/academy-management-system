@@ -321,9 +321,22 @@ export async function createFee(studentId: string, amount: number) {
 
 // ================= UPDATE PAYMENT =================
 
-export async function updateFeePayment(id: string, amount: number) {
+export async function updateFeePayment(
+  id: string,
+  amount: number,
+  paymentDate: string
+) {
   try {
     noStore();
+
+    const parsedPaymentDate = new Date(`${paymentDate}T00:00:00.000Z`);
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(paymentDate) ||
+      Number.isNaN(parsedPaymentDate.getTime()) ||
+      parsedPaymentDate.toISOString().slice(0, 10) !== paymentDate
+    ) {
+      throw new Error("Invalid payment date");
+    }
 
     const fee = await prisma.fee.findUnique({
       where: {
@@ -349,11 +362,46 @@ export async function updateFeePayment(id: string, amount: number) {
       data: {
         paidAmount,
         status,
-        paymentDate: status === "Paid" ? new Date() : fee.paymentDate,
+        paymentDate:
+          status === "Paid" ? parsedPaymentDate : fee.paymentDate,
       },
     });
   } catch (error) {
     console.error("UPDATE FEE PAYMENT ERROR:", error);
+    throw error;
+  }
+}
+
+export async function markFeeUnpaid(id: string) {
+  try {
+    noStore();
+
+    const fee = await prisma.fee.findUnique({
+      where: {
+        id,
+      },
+    });
+
+    if (!fee) {
+      throw new Error("Fee record not found");
+    }
+
+    if (fee.paidAmount <= 0 || fee.paidAmount < fee.totalFee) {
+      throw new Error("Only fully paid fees can be marked unpaid");
+    }
+
+    return await prisma.fee.update({
+      where: {
+        id,
+      },
+      data: {
+        paidAmount: 0,
+        paymentDate: null,
+        status: resolveFeeStatus(fee.totalFee, 0, fee.dueDate),
+      },
+    });
+  } catch (error) {
+    console.error("MARK FEE UNPAID ERROR:", error);
     throw error;
   }
 }
